@@ -1,0 +1,45 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: travel_test
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: travel_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U travel_test -d travel_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://travel_test:local-ci-only@127.0.0.1:5432/travel_test
+      AUTH_SECRET: local-ci-signing-key-for-runner-only
+      NEXTAUTH_URL: http://localhost:3160
+      NEXT_PUBLIC_SITE_URL: http://localhost:3160
+      PREVIEW_CONTENT: "true"
+      ENABLE_INQUIRY_EMAIL: "false"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npx prisma migrate deploy
+      - run: npx prisma db seed
+      - run: npm run build
+      - run: npm test
+      - run: npm audit --audit-level=high

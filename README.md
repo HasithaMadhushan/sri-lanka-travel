@@ -33,6 +33,7 @@ Approve genuine testimonials before publishing. Demo testimonials display only i
 npm run lint
 npm run typecheck
 npm run build
+npm test
 npm audit
 ```
 
