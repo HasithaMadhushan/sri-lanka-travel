@@ -5,7 +5,7 @@ import { database } from "@/lib/db";
 import { inquirySchema } from "@/lib/inquiry-schema";
 import { scheduleInquiryEmails } from "@/lib/inquiry-email";
 import { allowRequest } from "@/lib/rate-limit";
-import { previewEnabled } from "@/lib/preview";
+import { demoEnabled, previewEnabled } from "@/lib/preview";
 
 const maxBytes = 16_384;
 
@@ -32,6 +32,7 @@ async function readJson(request: Request): Promise<unknown> {
 }
 
 export async function POST(request: Request) {
+  if (demoEnabled()) return NextResponse.json({ message: "This demo does not accept inquiries." }, { status: 403 });
   const key = z.uuid().safeParse(request.headers.get("idempotency-key"));
   if (!key.success) return NextResponse.json({ message: "Invalid submission key." }, { status: 400 });
   let body: unknown;

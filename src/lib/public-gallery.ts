@@ -3,7 +3,8 @@ import { cache } from "react";
 import { connection } from "next/server";
 import { cachePublicContent } from "@/lib/public-cache";
 import { database } from "@/lib/db";
-import { previewEnabled } from "@/lib/preview";
+import demoMedia from "@/lib/preview-media.json";
+import { demoEnabled, previewEnabled } from "@/lib/preview";
 
 const readGallery = cachePublicContent("travel-gallery-v1", async (preview: boolean) => {
   if (!process.env.DATABASE_URL) return [];
@@ -24,6 +25,7 @@ const readTestimonials = cachePublicContent("travel-testimonials-v1", async (pre
 
 export const getGallery = cache(async () => {
   await connection();
+  if (demoEnabled()) return Object.values(demoMedia).map((media) => ({ category: media.category, media: { ...media, caption: media.alt } }));
   return readGallery(previewEnabled());
 });
 

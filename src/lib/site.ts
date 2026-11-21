@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { z } from "zod";
 import { cachePublicContent } from "@/lib/public-cache";
+import demoMedia from "@/lib/preview-media.json";
+import { demoEnabled } from "@/lib/preview";
 import { database } from "@/lib/db";
 
 const media = z.object({ url: z.string(), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() });
@@ -34,5 +36,6 @@ const readSettings = cachePublicContent("travel-website-v1", async () => {
 
 export const getSite = cache(async () => {
   await connection();
+  if (demoEnabled()) return websiteSettings.parse({ heroImage: demoMedia.sigiriya });
   return readSettings();
 });

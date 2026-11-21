@@ -55,3 +55,7 @@ Use Vercel's Next.js framework preset and a GitHub-connected repository. Apply c
 2. Apply the Neon migration before testing the deployment. Provision an administrator and add approved agency details, legal copy, and published content. Keep preview content out of the production database.
 3. Verify the public homepage and catalog, domain and canonical URLs, sitemap, and role-protected admin sign-in on the deployed URL.
 4. Submit a controlled test inquiry and verify its database record and both Resend delivery results. Upload a licensed test image through the dashboard and verify it renders. Confirm the WhatsApp link opens the configured destination if enabled.
+
+## Portfolio deployment
+
+Set `PORTFOLIO_DEMO=true` to display a non-commercial demo from the checked-in sample catalog without a hosted database. This mode blocks inquiry submissions and dashboard access, hides WhatsApp, and disallows search indexing. Keep this mode enabled on Hobby. The sample catalog can be refreshed from a seeded local database with `npx tsx scripts/export-demo-catalog.ts`.

@@ -2,12 +2,13 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
 import { database } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import { allowRequest } from "@/lib/rate-limit";
+import { demoEnabled } from "@/lib/preview";
 
 declare module "next-auth" {
   interface Session {
@@ -32,6 +33,7 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials, request) {
+        if (demoEnabled()) return null;
         const parsed = z.object({ email: z.email().trim().toLowerCase().max(254), password: z.string().min(1).max(128) }).safeParse(credentials);
         if (!parsed.success) return null;
         const ip = process.env.VERCEL ? request.headers?.["x-vercel-forwarded-for"] : "local";
@@ -69,6 +71,7 @@ export async function authorizedUser() {
 }
 
 export async function requireStaff(adminOnly = false) {
+  if (demoEnabled()) notFound();
   const user = await authorizedUser();
   if (!user) redirect("/admin/sign-in");
   if (adminOnly && user.role !== "ADMIN") redirect("/admin");

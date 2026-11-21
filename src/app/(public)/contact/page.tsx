@@ -1,3 +1,4 @@
+import { demoEnabled } from "@/lib/preview";
 import type { Metadata } from "next";
 import { getCatalog } from "@/lib/catalog";
 import { InquiryForm } from "./inquiry-form";
@@ -10,6 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (demoEnabled()) return <main className="shell section-space">
+    <h1>Plan your Sri Lanka journey</h1>
+    <p className="mt-4">This portfolio demo does not collect contact details or accept travel inquiries.</p>
+  </main>;
   const params = await searchParams;
   const value = (key: string) => typeof params[key] === "string" ? params[key].slice(0, 120) : "";
   const travelers = Number(value("travelers"));
