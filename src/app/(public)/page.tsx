@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Compass, Map, Route } from "lucide-react";
 import { CatalogCard } from "@/components/catalog-card";
@@ -5,13 +6,30 @@ import { TravelImage } from "@/components/travel-media";
 import { getCatalog } from "@/lib/catalog";
 import { sriLankanDate } from "@/lib/inquiry-schema";
 import { getSite } from "@/lib/site";
+import { getSiteSeo } from "@/lib/site-seo";
 import { getGallery, getTestimonials } from "@/lib/public-gallery";
 import { Lightbox } from "@/components/lightbox";
 import { TripPlanner } from "@/components/trip-planner";
 import { StructuredData } from "@/components/structured-data";
 import { previewEnabled } from "@/lib/preview";
 
-export const metadata = { alternates: { canonical: "/" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const [site, seo] = await Promise.all([getSite(), getSiteSeo()]);
+  const title = seo.title || `${site.brand} | Sri Lanka Journeys`;
+  const description = seo.description || site.heroCopy;
+  const canonical = seo.canonical || "/";
+  const image = seo.image || site.heroImage?.url;
+  const social = {
+    title: seo.socialTitle || title,
+    description: seo.socialDescription || description,
+    images: image ? [image] : undefined,
+  };
+  return {
+    title: { absolute: title }, description, alternates: { canonical },
+    openGraph: { ...social, url: canonical, type: "website", siteName: site.brand },
+    twitter: { ...social, card: image ? "summary_large_image" : "summary" },
+  };
+}
 
 export default async function Home() {
   const [site, { destinations, tours, experiences }, photos, reviews] = await Promise.all([getSite(), getCatalog(), getGallery(), getTestimonials()]);

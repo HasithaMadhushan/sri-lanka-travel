@@ -21,7 +21,7 @@ Provision an admin using `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` suppli
 
 ## Editing the website
 
-Administrators can create, edit, publish, unpublish, archive, and restore destinations, tours, and experiences. Archive keeps entries available in historical inquiry records. Edit each entry's SEO and social sharing metadata in its editor. Gallery and route items can be reordered before saving. Tour itinerary rows use the format `Title | Description`.
+Administrators can create, edit, publish, unpublish, archive, and restore destinations, tours, and experiences. Archive keeps entries available in historical inquiry records. Edit each entry's SEO and social sharing metadata in its editor. Use **SEO management** for the homepage title, description, canonical URL and sharing metadata. Gallery and route items can be reordered before saving. Tour itinerary rows use the format `Title | Description`.
 
 Upload JPEG, PNG, and WebP files up to 3 MB under **Gallery** with Cloudinary configured. Add descriptive alt text and record source and license information for third-party photos. Uploaded assets are available in catalog and website image selectors. Removing a gallery entry preserves the asset for pages that still use it.
 
@@ -44,3 +44,10 @@ Use a dedicated Neon database or branch for each Vercel environment. Supply the 
 Set `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin in production and generate a production-specific `AUTH_SECRET`. Auth.js v4 reads `NEXTAUTH_URL`. Configure the Cloudinary API credentials in server-only environment variables. Set `RESEND_API_KEY`, a verified `RESEND_FROM_EMAIL`, and the agency `CONTACT_EMAIL` before enabling `ENABLE_INQUIRY_EMAIL=true`. Configure the WhatsApp business number in international format if that channel is available.
 
 Use Vercel's Next.js framework preset and a GitHub-connected repository. Apply checks with production-equivalent environment variables before release. Review the project brief for pending feature and provider verification. This repository has no verified public deployment yet.
+
+### Release verification
+
+1. Import the private GitHub repository in the intended Vercel team, use the Next.js preset, and configure the Production and Preview environment scopes separately. Vercel documents the [Git integration](https://vercel.com/docs/git) and [project environment variables](https://vercel.com/docs/environment-variables).
+2. Apply the Neon migration before testing the deployment. Provision an administrator and add approved agency details, legal copy, and published content. Keep preview content out of the production database.
+3. Verify the public homepage and catalog, domain and canonical URLs, sitemap, and role-protected admin sign-in on the deployed URL.
+4. Submit a controlled test inquiry and verify its database record and both Resend delivery results. Upload a licensed test image through the dashboard and verify it renders. Confirm the WhatsApp link opens the configured destination if enabled.

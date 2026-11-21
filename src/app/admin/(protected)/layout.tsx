@@ -15,6 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link href="/admin/gallery">Gallery</Link>
         <Link href="/admin/testimonials">Testimonials</Link>
         <Link href="/admin/settings">Website content</Link>
+        <Link href="/admin/seo">SEO management</Link>
       </>}</nav>
       <div className="admin-sidebar-bottom"><span>{user.name}</span><SignOutButton /><Link href="/">View website</Link></div>
     </aside>
