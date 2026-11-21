@@ -16,8 +16,8 @@ declare module "next-auth" {
   }
 }
 
-function credentialVersion(passwordHash: string) {
-  return createHmac("sha256", process.env.AUTH_SECRET!).update(passwordHash).digest("hex");
+function credentialVersion(passwordHash: string, version: number) {
+  return createHmac("sha256", process.env.AUTH_SECRET!).update(`${version}:${passwordHash}`).digest("hex");
 }
 
 export const authOptions: NextAuthOptions = {
@@ -41,7 +41,7 @@ export const authOptions: NextAuthOptions = {
         const user = await database().user.findUnique({ where: { email } });
         const valid = await verifyPassword(password, user?.passwordHash);
         if (!valid || !user?.active) return null;
-        return { id: user.id, email: user.email, name: user.name, credentialVersion: credentialVersion(user.passwordHash) };
+        return { id: user.id, email: user.email, name: user.name, credentialVersion: credentialVersion(user.passwordHash, user.sessionVersion) };
       },
     }),
   ],
@@ -62,9 +62,9 @@ export async function authorizedUser() {
   if (!session?.subject || !session.credentialVersion) return null;
   const user = await database().user.findFirst({
     where: { id: session.subject, active: true },
-    select: { id: true, name: true, email: true, role: true, passwordHash: true },
+    select: { id: true, name: true, email: true, role: true, passwordHash: true, sessionVersion: true },
   });
-  if (!user || credentialVersion(user.passwordHash) !== session.credentialVersion) return null;
+  if (!user || credentialVersion(user.passwordHash, user.sessionVersion) !== session.credentialVersion) return null;
   return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
 

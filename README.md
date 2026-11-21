@@ -17,7 +17,7 @@ Open the URL printed by Next.js. The preview seeds 10 destinations, 5 tours, 8 e
 
 ## Admin setup
 
-Provision an admin using `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` supplied securely to the shell, then run `npm run admin:create`. Use a unique password of at least 16 characters. Sign in at `/admin/sign-in`. The provisioning script creates a new user and refuses duplicate email addresses. Keep provisioning credentials outside the repository.
+Provision an admin using `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` supplied securely to the shell, then run `npm run admin:create`. Use a unique password of at least 16 characters. Sign in at `/admin/sign-in`. The provisioning script creates a new user and refuses duplicate email addresses. Keep provisioning credentials outside the repository. After signing in, administrators can create staff or administrator accounts and manage access under **Dashboard users**. Changing a role or deactivating an account invalidates its existing sessions. The session-version migration also requires existing dashboard users to sign in again after deployment.
 
 ## Editing the website
 

@@ -39,6 +39,7 @@ model User {
   name         String
   email        String    @unique
   passwordHash String
+  sessionVersion Int     @default(0)
   role         Role      @default(STAFF)
   active       Boolean   @default(true)
   createdAt    DateTime  @default(now())
