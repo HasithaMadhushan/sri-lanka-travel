@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { TravelImage, type TravelMedia } from "@/components/travel-media";
-import { collections, type Collection } from "@/lib/catalog";
+import { demoEnabled } from "@/lib/preview";
+import { type Collection } from "@/lib/catalog";
 
 type CatalogItem = {
   slug: string; title: string; summary: string; cover: TravelMedia | null; sample: boolean;
@@ -18,14 +19,14 @@ export function CatalogCard({ collection, item }: { collection: Collection; item
         </Link>
       )}
       <div className="catalog-card-body">
-        <p className="eyebrow">{[item.duration && `${item.duration} days`, item.location || item.category, item.sample && "Sample"].filter(Boolean).join(" · ")}</p>
+        <p className="eyebrow">{[item.duration && `${item.duration} days`, item.location || item.category, item.sample && !demoEnabled() && "Sample"].filter(Boolean).join(" · ")}</p>
         <h3><Link href={detail}>{item.title}</Link></h3>
         <p>{item.summary}</p>
         {item.price && item.currency && !item.sample && <p>From {item.currency} {item.price.toString()}</p>}
-        <div className="card-links">
-          <Link className="text-link" href={detail}>Explore {collections[collection].singular} <ArrowUpRight aria-hidden size={16} /></Link>
-          {collection === "tours" && <Link className="text-link" href={`/contact?tour=${item.slug}`}>Book this tour</Link>}
-        </div>
+        <ArrowUpRight className="catalog-card-arrow" aria-hidden size={19} />
+        {collection === "tours" && !demoEnabled() && <div className="card-links">
+          <Link className="text-link" href={`/contact?tour=${item.slug}`}>Inquire about this tour</Link>
+        </div>}
       </div>
     </article>
   );
