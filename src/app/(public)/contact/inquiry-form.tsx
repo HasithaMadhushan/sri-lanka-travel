@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui/button";
 import { useRef, useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import { inquirySchema, travelStyles, type InquiryInput } from "@/lib/inquiry-schema";
@@ -87,9 +88,9 @@ export function InquiryForm({ context, today }: { context: Context; today: strin
       </div>
       {(["destination", "tour", "experience"] as const).map((field) => <input type="hidden" key={field} {...register(field)} />)}
       {feedback && <p role="alert" className="text-red-800 sm:col-span-2">{feedback}</p>}
-      <button type="submit" disabled={isSubmitting} className="w-fit rounded bg-[#173D32] px-6 py-3 font-semibold text-white disabled:opacity-65">
+      <Button type="submit" disabled={isSubmitting} className="w-fit rounded bg-[#173D32] px-6 py-3 font-semibold text-white disabled:opacity-65">
         {isSubmitting ? "Sending inquiry…" : "Send my inquiry"}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { LazyMotion, domAnimation, useReducedMotion } from "framer-motion";
+import * as m from "framer-motion/m";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { TravelImage, type TravelMedia } from "@/components/travel-media";
 
@@ -9,6 +11,7 @@ export function Lightbox({ images }: { images: TravelMedia[] }) {
   const trigger = useRef<HTMLButtonElement | null>(null);
   const [index, setIndex] = useState(0);
   const photo = images[index];
+  const reduceMotion = useReducedMotion();
   function next(step: number) {
     setIndex((current) => (current + step + images.length) % images.length);
   }
@@ -29,7 +32,11 @@ export function Lightbox({ images }: { images: TravelMedia[] }) {
         <p aria-live="polite">{index + 1} / {images.length}</p>
         <button type="button" autoFocus className="lightbox-control" aria-label="Close" onClick={() => dialog.current?.close()}><X /></button>
       </div>
-      <TravelImage media={photo} sizes="90vw" />
+      <LazyMotion features={domAnimation}>
+        <m.div key={index} initial={reduceMotion ? false : { opacity: 0.65 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>
+          <TravelImage media={photo} sizes="90vw" />
+        </m.div>
+      </LazyMotion>
       <div className="lightbox-controls">
         <button type="button" className="lightbox-control" aria-label="Previous photo" onClick={() => next(-1)}><ChevronLeft /></button>
         <p>{photo.caption || photo.alt}</p>

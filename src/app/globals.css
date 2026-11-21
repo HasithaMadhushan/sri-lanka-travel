@@ -129,3 +129,15 @@ h3{font-size:1.65rem}
 .admin-ordered li{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,32px);gap:.25rem;align-items:center;padding:.35rem;border-bottom:1px solid var(--line)}
 .admin-ordered li button{display:grid;place-items:center;min-height:32px}
 .admin-ordered button:disabled{opacity:.35;cursor:default}
+@theme inline {
+  --color-primary: var(--forest);
+  --color-primary-foreground: #fff;
+  --color-background: var(--ivory);
+  --color-secondary: var(--beige);
+  --color-secondary-foreground: var(--forest);
+  --color-accent: var(--gold);
+  --color-accent-foreground: var(--dark);
+  --color-ring: #867136;
+  --color-input: var(--line);
+  --color-destructive: #a92323;
+}

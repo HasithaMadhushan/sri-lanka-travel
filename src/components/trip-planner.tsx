@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { travelStyles } from "@/lib/inquiry-schema";
 
@@ -13,6 +14,6 @@ export function TripPlanner({ destinations, today }: { destinations: { slug: str
     <label>Departure<input required type="date" name="departure" min={nextDay} /></label>
     <label>Travelers<input required name="travelers" type="number" min="1" max="50" defaultValue="2" /></label>
     <label>Travel style<select name="style">{travelStyles.map((style) => <option key={style}>{style}</option>)}</select></label>
-    <button className="button-solid" type="submit">Plan my trip <ArrowUpRight aria-hidden size={16} /></button>
+    <Button className="button-solid whitespace-normal" type="submit">Plan my trip <ArrowUpRight aria-hidden size={16} /></Button>
   </form>;
 }
