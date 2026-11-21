@@ -1,0 +1,45 @@
+# Serendib Trails
+
+A Sri Lanka travel agency application built with Next.js, TypeScript, Tailwind, PostgreSQL and Prisma. Serendib Trails is the working brand. The complete scope and release checklist are in [PROJECT-BRIEF.md](PROJECT-BRIEF.md).
+
+## Local preview
+
+Use Node.js 22.12+ or 24 and a dedicated PostgreSQL database. Copy `.env.example` to `.env`. Set `DATABASE_URL`, a random `AUTH_SECRET`, and `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to your local application origin. Set `PREVIEW_CONTENT=true` to enable sample content. Leave `ENABLE_INQUIRY_EMAIL` empty to disable real email sends.
+
+```bash
+npm ci
+npx prisma migrate deploy
+npx prisma db seed
+npm run dev
+```
+
+Open the URL printed by Next.js. The preview seeds 10 destinations, 5 tours, 8 experiences, a demo testimonial, and licensed photographs. See **Photo credits** in the preview footer. Inquiries submitted locally are saved to your configured database.
+
+## Admin setup
+
+Provision an admin using `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` supplied securely to the shell, then run `npm run admin:create`. Use a unique password of at least 16 characters. Sign in at `/admin/sign-in`. The provisioning script creates a new user and refuses duplicate email addresses. Keep provisioning credentials outside the repository.
+
+## Editing the website
+
+Administrators can create, edit, publish, unpublish, archive, and restore destinations, tours, and experiences. Archive keeps entries available in historical inquiry records. Edit each entry's SEO and social sharing metadata in its editor. Gallery and route items can be reordered before saving. Tour itinerary rows use the format `Title | Description`.
+
+Upload JPEG, PNG, and WebP files up to 3 MB under **Gallery** with Cloudinary configured. Add descriptive alt text and record source and license information for third-party photos. Uploaded assets are available in catalog and website image selectors. Removing a gallery entry preserves the asset for pages that still use it.
+
+Approve genuine testimonials before publishing. Demo testimonials display only in preview. Only administrators can manage public content. Administrators and staff can work with customer records and inquiries.
+
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm audit
+```
+
+## Provider configuration
+
+Use a dedicated Neon database or branch for each Vercel environment. Supply the pooled connection as `DATABASE_URL` and the direct connection as `DIRECT_URL`. Run `npx prisma migrate deploy` once as a controlled release step before switching traffic to a release that needs the migration. Seed development and preview databases only.
+
+Set `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin in production and generate a production-specific `AUTH_SECRET`. Auth.js v4 reads `NEXTAUTH_URL`. Configure the Cloudinary API credentials in server-only environment variables. Set `RESEND_API_KEY`, a verified `RESEND_FROM_EMAIL`, and the agency `CONTACT_EMAIL` before enabling `ENABLE_INQUIRY_EMAIL=true`. Configure the WhatsApp business number in international format if that channel is available.
+
+Use Vercel's Next.js framework preset and a GitHub-connected repository. Apply checks with production-equivalent environment variables before release. Review the project brief for pending feature and provider verification. This repository has no verified public deployment yet.

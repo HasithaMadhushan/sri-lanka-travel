@@ -1,0 +1,314 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  IN_PROGRESS
+  QUOTED
+  CONFIRMED
+  CANCELLED
+}
+
+enum EmailKind {
+  AGENCY
+  TRAVELER
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  DISABLED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(STAFF)
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  notes        InquiryNote[]
+  activity     ActivityLog[]
+}
+
+model Media {
+  id          String   @id @default(cuid())
+  url         String
+  publicId    String?  @unique
+  width       Int
+  height      Int
+  alt         String
+  caption     String?
+  source      String?
+  license     String?
+  attribution String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  destination Destination[] @relation("DestinationCover")
+  destinationGallery DestinationImage[]
+  tour        Tour[] @relation("TourCover")
+  tourGallery TourImage[]
+  experience  Experience[]
+  gallery     GalleryImage[]
+  testimonials Testimonial[]
+}
+
+model Destination {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  category    String
+  location    String
+  summary     String
+  description String
+  thingsToDo  String[]
+  attractions String[]
+  bestTime    String?
+  seasonSource String?
+  tips        String[]
+  seo         Json?
+  published   Boolean @default(false)
+  sample      Boolean @default(false)
+  archivedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  coverId     String?
+  cover       Media? @relation("DestinationCover", fields: [coverId], references: [id], onDelete: SetNull)
+  images      DestinationImage[]
+  tours       TourDestination[]
+  experiences Experience[]
+  inquiries   Inquiry[]
+  @@index([published, archivedAt, category])
+}
+
+model DestinationImage {
+  destinationId String
+  mediaId       String
+  position      Int
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  media         Media @relation(fields: [mediaId], references: [id])
+  @@id([destinationId, mediaId])
+  @@index([mediaId])
+}
+
+model Tour {
+  id            String @id @default(cuid())
+  slug          String @unique
+  title         String
+  category      String
+  summary       String
+  description   String
+  duration      Int
+  accommodation String?
+  price         Decimal? @db.Decimal(12, 2)
+  currency      String? @db.Char(3)
+  included      String[]
+  excluded      String[]
+  seo           Json?
+  published     Boolean @default(false)
+  sample        Boolean @default(false)
+  archivedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  coverId       String?
+  cover         Media? @relation("TourCover", fields: [coverId], references: [id], onDelete: SetNull)
+  destinations  TourDestination[]
+  images        TourImage[]
+  itinerary     TourDay[]
+  experiences   Experience[]
+  inquiries     Inquiry[]
+  @@index([published, archivedAt, category, duration])
+}
+
+model TourDestination {
+  tourId        String
+  destinationId String
+  position      Int
+  tour          Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  destination   Destination @relation(fields: [destinationId], references: [id])
+  @@id([tourId, destinationId])
+  @@index([destinationId])
+}
+
+model TourImage {
+  tourId   String
+  mediaId  String
+  position Int
+  tour     Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  media    Media @relation(fields: [mediaId], references: [id])
+  @@id([tourId, mediaId])
+  @@index([mediaId])
+}
+
+model TourDay {
+  tourId      String
+  day         Int
+  title       String
+  description String
+  tour        Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  @@id([tourId, day])
+}
+
+model Experience {
+  id           String @id @default(cuid())
+  slug         String @unique
+  title        String
+  summary      String
+  description  String
+  highlights   String[]
+  published    Boolean @default(false)
+  sample       Boolean @default(false)
+  archivedAt   DateTime?
+  seo          Json?
+  coverId      String?
+  cover        Media? @relation(fields: [coverId], references: [id], onDelete: SetNull)
+  destinations Destination[]
+  tours        Tour[]
+  inquiries    Inquiry[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@index([published, archivedAt])
+}
+
+model GalleryImage {
+  id        String @id @default(cuid())
+  category  String
+  published Boolean @default(false)
+  sample    Boolean @default(false)
+  featured  Boolean @default(false)
+  position  Int @default(0)
+  mediaId   String
+  media     Media @relation(fields: [mediaId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([published, category, position])
+}
+
+model Testimonial {
+  id        String @id @default(cuid())
+  name      String
+  country   String
+  rating    Int
+  review    String
+  approved  Boolean @default(false)
+  published Boolean @default(false)
+  sample    Boolean @default(false)
+  photoId   String?
+  photo     Media? @relation(fields: [photoId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([published, approved, sample])
+}
+
+model Customer {
+  id        String @id @default(cuid())
+  email     String @unique
+  name      String
+  phone     String
+  country   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  inquiries Inquiry[]
+}
+
+model Inquiry {
+  id             String @id @default(cuid())
+  reference      String @unique
+  idempotencyKey String @unique
+  requestHash    String
+  status         InquiryStatus @default(NEW)
+  name           String
+  email          String
+  phone          String
+  country        String
+  preferredPlace String
+  arrival        DateTime @db.Date
+  departure      DateTime @db.Date
+  adults         Int
+  children       Int
+  style          String
+  budget         String?
+  message        String
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id])
+  destinationId  String?
+  destination    Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  tourId         String?
+  tour           Tour? @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  experienceId   String?
+  experience     Experience? @relation(fields: [experienceId], references: [id], onDelete: SetNull)
+  notes          InquiryNote[]
+  deliveries     EmailDelivery[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([customerId])
+}
+
+model InquiryNote {
+  id         String @id @default(cuid())
+  inquiryId  String
+  inquiry    Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  actorId    String
+  actor      User @relation(fields: [actorId], references: [id])
+  text       String?
+  fromStatus InquiryStatus?
+  toStatus   InquiryStatus?
+  createdAt  DateTime @default(now())
+  @@index([inquiryId, createdAt])
+}
+
+model EmailDelivery {
+  id         String @id @default(cuid())
+  inquiryId  String
+  inquiry    Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  kind       EmailKind
+  status     DeliveryStatus @default(PENDING)
+  attempts   Int @default(0)
+  providerId String?
+  errorCode  String?
+  updatedAt  DateTime @updatedAt
+  @@unique([inquiryId, kind])
+  @@index([status, updatedAt])
+}
+
+model RateLimit {
+  key       String @id
+  count     Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model SiteSetting {
+  key       String @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id        String @id @default(cuid())
+  actorId   String?
+  actor     User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}

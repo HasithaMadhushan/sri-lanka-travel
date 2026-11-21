@@ -1,0 +1,123 @@
+{
+  "sigiriya": {
+    "url": "/travel/sigiriya.webp",
+    "width": 2200,
+    "height": 1236,
+    "alt": "Aerial view over the forest and Lion Rock at Sigiriya",
+    "source": "https://commons.wikimedia.org/wiki/File:Sigiriya_lion_rock_aerial_(29448590113).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "attribution": "dronepicr",
+    "category": "Heritage"
+  },
+  "ella": {
+    "url": "/travel/ella.webp",
+    "width": 1006,
+    "height": 1100,
+    "alt": "Nine Arch Bridge among green hills near Ella",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Nine_Arches_Bridge.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "MichaelJames2468",
+    "category": "Hill country"
+  },
+  "kandy": {
+    "url": "/travel/kandy.webp",
+    "width": 1450,
+    "height": 967,
+    "alt": "Entrance to the Temple of the Sacred Tooth Relic in Kandy",
+    "source": "https://commons.wikimedia.org/wiki/File:Front_view_of_Temple_of_the_Tooth,_Kandy.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution": "මියුරු සංකල්ප",
+    "category": "Heritage"
+  },
+  "galle": {
+    "url": "/travel/galle.webp",
+    "width": 1450,
+    "height": 1088,
+    "alt": "Main gate and stone ramparts at Galle Fort",
+    "source": "https://commons.wikimedia.org/wiki/File:20160130_Sri_Lanka_4290_Galle_sRGB_(25650030142).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "attribution": "Dan Lundberg",
+    "category": "Heritage"
+  },
+  "mirissa": {
+    "url": "/travel/mirissa.webp",
+    "width": 1450,
+    "height": 1088,
+    "alt": "Palm-lined beach at Mirissa",
+    "source": "https://commons.wikimedia.org/wiki/File:Mirissa-Plage_(3).jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution": "Ji-Elle",
+    "category": "Coast"
+  },
+  "yala": {
+    "url": "/travel/yala.webp",
+    "width": 1450,
+    "height": 971,
+    "alt": "Elephants in Yala National Park",
+    "source": "https://commons.wikimedia.org/wiki/File:Elephant_Herd_Yala_National_Park.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution": "Adbar",
+    "category": "Wildlife"
+  },
+  "nuwara-eliya": {
+    "url": "/travel/nuwara-eliya.webp",
+    "width": 1450,
+    "height": 1088,
+    "alt": "Highland landscape around Nuwara Eliya",
+    "source": "https://commons.wikimedia.org/wiki/File:NuwaraEliya_from_top.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "Abdul malik77",
+    "category": "Hill country"
+  },
+  "bentota": {
+    "url": "/travel/bentota.webp",
+    "width": 1450,
+    "height": 963,
+    "alt": "Beach and ocean at Bentota",
+    "source": "https://commons.wikimedia.org/wiki/File:Sri_Lanka,_Bentota,_beach_(2).JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution": "Vincent van Zeijst",
+    "category": "Coast"
+  },
+  "trincomalee": {
+    "url": "/travel/trincomalee.webp",
+    "width": 1450,
+    "height": 965,
+    "alt": "The Bay of Trincomalee on Sri Lanka’s east coast",
+    "source": "https://commons.wikimedia.org/wiki/File:Bay_of_Trincomalee.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "Kondephy",
+    "category": "Coast"
+  },
+  "anuradhapura": {
+    "url": "/travel/anuradhapura.webp",
+    "width": 1450,
+    "height": 1088,
+    "alt": "White Ruwanwelisaya stupa in Anuradhapura",
+    "source": "https://commons.wikimedia.org/wiki/File:Ruwanweli_Maha_Saaya.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "Thisaru Tharuka",
+    "category": "Heritage"
+  },
+  "tea": {
+    "url": "/travel/tea.webp",
+    "width": 1450,
+    "height": 971,
+    "alt": "Rows of tea growing on hillsides in Haputale",
+    "source": "https://commons.wikimedia.org/wiki/File:Tea_plantation_Haputale.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution": "Adbar",
+    "category": "Hill country"
+  }
+}
