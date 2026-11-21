@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { publicContentTag } from "@/lib/public-cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth";
@@ -61,6 +62,7 @@ export async function saveGalleryPhoto(id: string, form: FormData) {
       db.activityLog.create({ data: { actorId: actor.id, entity: "GalleryImage", entityId: id, action: "Updated gallery image" } }),
     ]);
   }
+  updateTag(publicContentTag);
   revalidatePath("/", "layout");
   redirect(`${root}/${savedId}?result=saved`);
 }
@@ -73,6 +75,7 @@ export async function removeGalleryEntry(id: string) {
     db.galleryImage.delete({ where: { id } }),
     db.activityLog.create({ data: { actorId: actor.id, entity: "GalleryImage", entityId: id, action: "Removed image from gallery" } }),
   ]);
+  updateTag(publicContentTag);
   revalidatePath("/", "layout");
   redirect(root);
 }

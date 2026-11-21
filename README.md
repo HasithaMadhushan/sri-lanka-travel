@@ -2,6 +2,10 @@
 
 A Sri Lanka travel agency application built with Next.js, TypeScript, Tailwind, PostgreSQL and Prisma. Serendib Trails is the working brand. The complete scope and release checklist are in [PROJECT-BRIEF.md](PROJECT-BRIEF.md).
 
+## Reference review
+
+Desktop and mobile homepages were reviewed at 1440 × 950 and 390 × 844. [Jetwing Travels](https://jetwingtravels.com/) uses a full-bleed landscape hero and editorial discovery sections organized by travel style, region and tour. Its navigation compresses to a menu on mobile. [Travel Pearl Sri Lanka](https://travelpearlsrilanka.com/) uses a lighter header, a contained hero, early destination discovery, and tour summaries that surface duration beside the title. Its homepage places an inquiry form below the reviews. The primary Travel Pearl hostname loaded in Chrome. Its www hostname failed TLS verification. The review examined public layouts and form fields without sending inquiries to either agency.
+
 ## Local preview
 
 Use Node.js 22.12+ or 24 and a dedicated PostgreSQL database. Copy `.env.example` to `.env`. Set `DATABASE_URL`, a random `AUTH_SECRET`, and `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to your local application origin. Set `PREVIEW_CONTENT=true` to enable sample content. Leave `ENABLE_INQUIRY_EMAIL` empty to disable real email sends.
@@ -25,7 +29,7 @@ Administrators can create, edit, publish, unpublish, archive, and restore destin
 
 Upload JPEG, PNG, and WebP files up to 3 MB under **Gallery** with Cloudinary configured. Add descriptive alt text and record source and license information for third-party photos. Uploaded assets are available in catalog and website image selectors. Removing a gallery entry preserves the asset for pages that still use it.
 
-Approve genuine testimonials before publishing. Demo testimonials display only in preview. Only administrators can manage public content. Administrators and staff can work with customer records and inquiries.
+Approve genuine testimonials before publishing. Demo testimonials display only in preview. Only administrators can manage public content. Administrators and staff can work with customer records and inquiries. Public catalog, gallery, testimonial and website settings reads use a five-minute data cache. Dashboard content edits expire it immediately.
 
 ## Checks
 

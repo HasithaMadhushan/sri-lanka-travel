@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { publicContentTag } from "@/lib/public-cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { database } from "@/lib/db";
@@ -20,6 +21,7 @@ export async function saveSiteSeo(form: FormData) {
       data: { actorId: actor.id, action: "Updated homepage SEO", entity: "SiteSetting", entityId: "seo" },
     }),
   ]);
+  updateTag(publicContentTag);
   revalidatePath("/");
   revalidatePath("/sitemap.xml");
   redirect("/admin/seo?result=saved");

@@ -1,24 +1,33 @@
 import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
+import { cachePublicContent } from "@/lib/public-cache";
 import { database } from "@/lib/db";
 import { previewEnabled } from "@/lib/preview";
 
-export const getGallery = cache(async () => {
-  await connection();
+const readGallery = cachePublicContent("travel-gallery-v1", async (preview: boolean) => {
   if (!process.env.DATABASE_URL) return [];
   return database().galleryImage.findMany({
-    where: { published: true, ...(previewEnabled() ? {} : { sample: false }) },
-    include: { media: true },
+    where: { published: true, ...(preview ? {} : { sample: false }) },
+    select: { category: true, media: { select: { url: true, alt: true, width: true, height: true, caption: true } } },
     orderBy: [{ featured: "desc" }, { position: "asc" }, { id: "asc" }],
   });
 });
 
-export const getTestimonials = cache(async () => {
-  await connection();
+const readTestimonials = cachePublicContent("travel-testimonials-v1", async (preview: boolean) => {
   if (!process.env.DATABASE_URL) return [];
   return database().testimonial.findMany({
-    where: { published: true, OR: [{ approved: true, sample: false }, ...(previewEnabled() ? [{ sample: true }] : [])] },
-    include: { photo: true }, orderBy: { createdAt: "desc" }, take: 6,
+    where: { published: true, OR: [{ approved: true, sample: false }, ...(preview ? [{ sample: true }] : [])] },
+    select: { id: true, sample: true, rating: true, name: true, country: true, review: true, photo: { select: { url: true, alt: true, width: true, height: true } } }, orderBy: { createdAt: "desc" }, take: 6,
   });
+});
+
+export const getGallery = cache(async () => {
+  await connection();
+  return readGallery(previewEnabled());
+});
+
+export const getTestimonials = cache(async () => {
+  await connection();
+  return readTestimonials(previewEnabled());
 });

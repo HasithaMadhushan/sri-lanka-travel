@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { publicContentTag } from "@/lib/public-cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth";
@@ -54,6 +55,7 @@ export async function saveWebsite(form: FormData) {
     db.siteSetting.upsert({ where: { key: "website" }, create: { key: "website", value }, update: { value } }),
     db.activityLog.create({ data: { actorId: user.id, entity: "SiteSetting", entityId: "website", action: "Updated website content and contact details" } }),
   ]);
+  updateTag(publicContentTag);
   revalidatePath("/", "layout");
   redirect(`${target}?result=saved`);
 }

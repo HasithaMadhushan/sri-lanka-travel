@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
+import { cachePublicContent } from "@/lib/public-cache";
 import { database } from "@/lib/db";
 import { previewEnabled } from "@/lib/preview";
 
@@ -15,18 +16,17 @@ export function isCollection(key: string): key is Collection {
   return Object.hasOwn(collections, key);
 }
 
-export function publicContent() {
+function publicContent(preview: boolean) {
   return {
     published: true,
     archivedAt: null,
-    ...(previewEnabled() ? {} : { sample: false }),
+    ...(preview ? {} : { sample: false }),
   } as const;
 }
 
-export const getCatalog = cache(async () => {
-  await connection();
+const readCatalog = cachePublicContent("travel-catalog-v1", async (preview: boolean) => {
   const db = database();
-  const visible = publicContent();
+  const visible = publicContent(preview);
   const [destinations, tours, experiences] = await Promise.all([
     db.destination.findMany({
       where: visible, include: { cover: true, images: { orderBy: { position: "asc" }, include: { media: true } } },
@@ -47,5 +47,14 @@ export const getCatalog = cache(async () => {
       orderBy: { title: "asc" },
     }),
   ]);
-  return { destinations, tours, experiences };
+  return {
+    destinations: destinations.map((entry) => ({ ...entry, updatedAt: entry.updatedAt.toISOString() })),
+    tours: tours.map((entry) => ({ ...entry, price: entry.price?.toString() ?? null, updatedAt: entry.updatedAt.toISOString() })),
+    experiences: experiences.map((entry) => ({ ...entry, updatedAt: entry.updatedAt.toISOString() })),
+  };
+});
+
+export const getCatalog = cache(async () => {
+  await connection();
+  return readCatalog(previewEnabled());
 });

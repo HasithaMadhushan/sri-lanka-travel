@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { publicContentTag } from "@/lib/public-cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth";
@@ -113,6 +114,7 @@ export async function saveCatalogEntry(kind: string, entryId: string, form: Form
     }
     throw error;
   }
+  updateTag(publicContentTag);
   revalidatePath("/", "layout");
   revalidatePath("/sitemap.xml");
   redirect(`${list}/${savedId}?result=saved`);

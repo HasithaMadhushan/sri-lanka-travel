@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
 import { z } from "zod";
+import { cachePublicContent } from "@/lib/public-cache";
 import { database } from "@/lib/db";
 
 const media = z.object({ url: z.string(), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() });
@@ -22,12 +23,16 @@ export const websiteSettings = z.object({
   terms: z.string().optional(),
 });
 
-export const getSite = cache(async () => {
-  await connection();
+const readSettings = cachePublicContent("travel-website-v1", async () => {
   const record = process.env.DATABASE_URL
     ? await database().siteSetting.findUnique({ where: { key: "website" } })
     : null;
   return z.object({ ...websiteSettings.shape }).partial().safeParse(record?.value ?? {}).success
     ? websiteSettings.parse(record?.value ?? {})
     : websiteSettings.parse({});
+});
+
+export const getSite = cache(async () => {
+  await connection();
+  return readSettings();
 });
