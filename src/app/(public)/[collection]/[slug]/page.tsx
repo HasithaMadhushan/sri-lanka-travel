@@ -1,4 +1,3 @@
-import { demoEnabled } from "@/lib/preview";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -73,15 +72,13 @@ export default async function DetailPage({ params }: Props) {
         "@context": "https://schema.org", "@type": "TouristDestination", name: entry.title, description: entry.summary,
         url: new URL(path, base).href, ...(entry.cover ? { image: new URL(entry.cover.url, base).href } : {}),
       }} />}
-      <section className="detail-hero page-intro">
-        <div className={entry.cover ? "shell detail-masthead" : "shell"}>
-        <div className="detail-title">
+      <section className={entry.cover ? "detail-hero with-image" : "detail-hero page-intro"}>
+        {entry.cover && <TravelImage media={entry.cover} sizes="100vw" priority />}
+        <div className="shell detail-title">
           <nav aria-label="Breadcrumb" className="breadcrumb"><Link href="/">Home</Link><span>/</span><Link href={`/${collection}`}>{collections[collection].title}</Link><span>/</span><span aria-current="page">{entry.title}</span></nav>
           <p className="eyebrow">{entry.sample ? "Sample · " : ""}{"location" in entry ? entry.location : "duration" in entry ? `${entry.duration} days · ${entry.category}` : "Sri Lanka experience"}</p>
           <h1>{entry.title}</h1>
           <p>{entry.summary}</p>
-        </div>
-        {entry.cover && <TravelImage media={entry.cover} className="detail-plate" sizes="(max-width: 760px) 100vw, 52vw" priority />}
         </div>
       </section>
       <div className="shell section-space detail-layout">
@@ -107,16 +104,12 @@ export default async function DetailPage({ params }: Props) {
           </>}
           {"images" in entry && !!entry.images.length && <section><h2>Photos</h2><Lightbox images={entry.images.map(({ media }) => media)} /></section>}
         </div>
-        {demoEnabled() ? <aside className="inquire-aside related-aside">
-          <h2>Explore the island</h2>
-          <Link className="text-link" href={`/${collection}`}>All {collections[collection].title.toLowerCase()}</Link>
-          {collection !== "tours" && <Link className="text-link" href="/tours">Browse journeys</Link>}
-        </aside> : <aside className="inquire-aside">
+        <aside className="inquire-aside">
           <h2>Plan this journey</h2>
           {"price" in entry && entry.price && entry.currency && !entry.sample && <p>From {entry.currency} {entry.price.toString()}</p>}
           <p>Share your dates and travel preferences with our team.</p>
           <Link className="button-solid" href={inquiry}>{collection === "tours" ? "Inquire about this tour" : "Plan your trip"}</Link>
-        </aside>}
+        </aside>
       </div>
       {!!packages.length && <section className="shell section-space related-tours"><h2>Related tours</h2><div className="catalog-grid">{packages.slice(0, 3).map((tour) => <CatalogCard item={tour} key={tour.slug} collection="tours" />)}</div></section>}
     </main>

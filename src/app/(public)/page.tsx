@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Compass, Map, Route } from "lucide-react";
+import { CatalogCard } from "@/components/catalog-card";
 import { TravelImage } from "@/components/travel-media";
 import { getCatalog } from "@/lib/catalog";
 import { sriLankanDate } from "@/lib/inquiry-schema";
@@ -10,7 +11,7 @@ import { getGallery, getTestimonials } from "@/lib/public-gallery";
 import { Lightbox } from "@/components/lightbox";
 import { TripPlanner } from "@/components/trip-planner";
 import { StructuredData } from "@/components/structured-data";
-import { demoEnabled, previewEnabled } from "@/lib/preview";
+import { previewEnabled } from "@/lib/preview";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [site, seo] = await Promise.all([getSite(), getSiteSeo()]);
@@ -33,16 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const [site, { destinations, tours, experiences }, photos, reviews] = await Promise.all([getSite(), getCatalog(), getGallery(), getTestimonials()]);
   const base = process.env.NEXT_PUBLIC_SITE_URL;
-  const demo = demoEnabled();
-  const editorialPhotos = demo
-    ? ["/travel/mirissa.webp", "/travel/anuradhapura.webp", "/travel/nuwara-eliya.webp"]
-        .flatMap((url) => photos.filter(({ media }) => media.url === url))
-    : photos.slice(0, 3);
-  const publishedReviews = reviews.filter((review) => !demo || !review.sample);
-  const featured = ["ella", "galle", "yala"].flatMap((slug) => destinations.filter((place) => place.slug === slug));
-  const selectedPlaces = featured.length ? featured : destinations.slice(0, 3);
-  const teaCountry = experiences.find(({ slug }) => slug === "tea-country");
-  const experiencePhoto = teaCountry?.cover || experiences.find(({ cover }) => cover)?.cover;
+  const introPhoto = destinations.find(({ slug }) => slug === "ella")?.cover;
+  const closingPhoto = destinations.find(({ slug }) => slug === "mirissa")?.cover;
   return (
     <main>
       {base && !previewEnabled() && <StructuredData value={{
@@ -50,85 +43,64 @@ export default async function Home() {
         ...(site.email ? { email: site.email } : {}), ...(site.phone ? { telephone: site.phone } : {}),
       }} />}
       <section className="home-hero">
-        <div className="shell editorial-hero">
-          <div className="hero-copy">
-            <h1>{site.heroTitle}</h1>
-            <p>{site.heroCopy}</p>
-            <div className="hero-actions">
-              <Link className="button-gold" href="/tours">Explore the journeys <ArrowRight aria-hidden size={18} /></Link>
-              {!demo && <Link className="hero-secondary" href="/contact">Plan a trip <ArrowUpRight aria-hidden size={16} /></Link>}
-            </div>
+        {site.heroImage && <TravelImage media={site.heroImage} sizes="100vw" priority />}
+        <div className="shell hero-copy">
+          <p className="eyebrow">Sri Lanka · Tailor-made travel</p>
+          <h1>{site.heroTitle}</h1>
+          <p>{site.heroCopy}</p>
+          <div className="hero-actions">
+            <Link className="button-gold" href="#destinations">Explore Sri Lanka <ArrowDown aria-hidden size={17} /></Link>
+            <Link className="button-outline" href="/contact">Plan your journey <ArrowUpRight aria-hidden size={17} /></Link>
           </div>
-          {site.heroImage && <figure className="hero-plate">
-            <TravelImage media={site.heroImage} sizes="(max-width: 760px) 100vw, 60vw" priority />
-            <figcaption>{demo ? "Lion Rock, Sigiriya" : site.heroImage.alt}</figcaption>
-          </figure>}
         </div>
       </section>
-      {!demo && <div className="shell planner-wrap">
+      <div className="shell planner-wrap">
         <TripPlanner destinations={destinations.map(({ slug, title }) => ({ slug, title }))} today={sriLankanDate()} />
-      </div>}
-      {!!selectedPlaces.length && <section className="shell section-space" id="destinations">
-        <div className="section-heading"><h2>Places to go</h2><Link href="/destinations" className="text-link">All destinations <ArrowUpRight size={17} aria-hidden /></Link></div>
-        <div className="destination-edit">
-          {selectedPlaces.map((place) => <article key={place.id}>
-            <Link href={`/destinations/${place.slug}`} className="destination-feature">
-              {place.cover && <div className="editorial-image"><TravelImage media={place.cover} sizes="(max-width: 650px) 100vw, 44vw" /></div>}
-              <div className="destination-caption"><div><p>{place.category}</p><h3>{place.title}</h3></div><ArrowUpRight size={21} aria-hidden /></div>
-            </Link>
-          </article>)}
+      </div>
+      <section className="shell section-space home-intro">
+        <div><p className="eyebrow">A journey of your own</p><h2>Experience Sri Lanka beyond expectations.</h2>
+          <p>{site.about}</p><Link href="/about" className="text-link">About our approach <ArrowUpRight size={17} aria-hidden /></Link></div>
+        {introPhoto && <TravelImage media={introPhoto} className="intro-photo" sizes="(max-width: 650px) 100vw, 45vw" />}
+      </section>
+      <section className="section-tint" id="destinations"><div className="shell section-space">
+        <div className="section-heading"><div><p className="eyebrow">Where to go</p><h2>Landscapes worth lingering in.</h2></div><Link href="/destinations" className="text-link">All destinations <ArrowUpRight size={17} aria-hidden /></Link></div>
+        <div className="catalog-grid">{destinations.map((item) => <CatalogCard key={item.id} collection="destinations" item={item} />)}</div>
+      </div></section>
+      <section className="shell section-space">
+        <div className="section-heading"><div><p className="eyebrow">Routes through the island</p><h2>Find the shape of your journey.</h2></div><Link href="/tours" className="text-link">All tours <ArrowUpRight size={17} aria-hidden /></Link></div>
+        <div className="catalog-grid">{tours.map((item) => <CatalogCard key={item.id} collection="tours" item={item} />)}</div>
+      </section>
+      <section className="section-tint"><div className="shell section-space">
+        <div className="section-heading"><div><p className="eyebrow">What to do</p><h2>Travel for what you love.</h2></div><Link href="/experiences" className="text-link">All experiences <ArrowUpRight size={17} aria-hidden /></Link></div>
+        <div className="catalog-grid">{experiences.map((item) => <CatalogCard key={item.id} collection="experiences" item={item} />)}</div>
+      </div></section>
+      <section className="shell section-space">
+        <div className="section-heading"><h2>Make every day count.</h2></div>
+        <div className="catalog-grid advantages">
+          <article><Compass aria-hidden /><h3>Start with your interests</h3><p>Tell us whether you’d rather walk, watch wildlife, explore historic sites or spend more time on the coast.</p></article>
+          <article><Map aria-hidden /><h3>Choose your pace</h3><p>Decide how long you want to stay in each place and how often you want to move.</p></article>
+          <article><Route aria-hidden /><h3>Plan the details together</h3><p>Use your inquiry to discuss travel dates, transfers and the kind of accommodation you prefer.</p></article>
         </div>
-      </section>}
-      {!!tours.length && <section className="journey-edit">
-        <div className="shell section-space journey-layout">
-          <div className="journey-heading">
-            <h2>Sri Lanka itineraries</h2>
-            <p>Compare routes by duration and the places you want to visit.</p>
-            <Link href="/tours" className="text-link">Compare all journeys <ArrowUpRight size={17} aria-hidden /></Link>
-          </div>
-          <ul className="journey-list">
-            {tours.slice(0, 4).map((tour) => <li key={tour.id}>
-              <Link className="journey-row" href={`/tours/${tour.slug}`}>
-                {tour.cover && <TravelImage media={tour.cover} sizes="104px" />}
-                <div><p>{tour.duration} days <span>·</span> {tour.category}</p><h3>{tour.title}</h3></div>
-                <ArrowUpRight size={20} aria-hidden />
-              </Link>
-            </li>)}
-          </ul>
-        </div>
-      </section>}
-      {!!experiences.length && <section className="shell section-space experience-edit">
-        {experiencePhoto && <figure className="experience-plate">
-          <TravelImage media={experiencePhoto} sizes="(max-width: 760px) 100vw, 51vw" />
-          <figcaption>{experiencePhoto.alt}</figcaption>
-        </figure>}
-        <div>
-          <h2>What to do in Sri Lanka</h2>
-          <ul className="experience-links">{experiences.slice(0, 5).map((experience) => <li key={experience.id}>
-            <Link href={`/experiences/${experience.slug}`}>{experience.title}<ArrowUpRight size={18} aria-hidden /></Link>
-          </li>)}</ul>
-          <Link href="/experiences" className="text-link">All experiences <ArrowRight size={17} aria-hidden /></Link>
-        </div>
-      </section>}
-      {!!editorialPhotos.length && <section className="photo-edit">
-        <div className="shell section-space">
-          <div className="section-heading"><h2>Island in photographs</h2><Link href="/gallery" className="text-link">Open the gallery <ArrowUpRight size={17} aria-hidden /></Link></div>
-          <Lightbox images={editorialPhotos.map(({ media }) => media)} />
-        </div>
-      </section>}
-      {!!publishedReviews.length && <section className="shell section-space">
+      </section>
+      {!!photos.length && <section className="section-tint"><div className="shell section-space">
+        <div className="section-heading"><h2>Postcards from Sri Lanka.</h2><Link href="/gallery" className="text-link">View the gallery <ArrowUpRight size={17} aria-hidden /></Link></div>
+        <Lightbox images={photos.slice(0, 6).map(({ media }) => media)} />
+      </div></section>}
+      {!!reviews.length && <section className="shell section-space">
         <div className="section-heading"><h2>From our travelers.</h2></div>
-        <div className="catalog-grid">{publishedReviews.map((review) => <figure className="catalog-card catalog-card-body" key={review.id}>
+        <div className="catalog-grid">{reviews.map((review) => <figure className="catalog-card catalog-card-body" key={review.id}>
           <p className="eyebrow">{review.sample ? "Demo testimonial · " : ""}{review.rating} / 5</p>
           <blockquote>{review.review}</blockquote>
           {review.photo && <TravelImage media={review.photo} sizes="56px" className="mt-3 size-14 rounded-full object-cover" />}
           <figcaption>{review.name} · {review.country}</figcaption>
         </figure>)}</div>
       </section>}
-      {!demo && <section className="final-cta"><div className="shell section-space">
+      <section className={closingPhoto ? "final-cta with-image" : "final-cta"}>
+        {closingPhoto && <TravelImage media={closingPhoto} sizes="100vw" />}
+        <div className="shell section-space">
         <h2>{site.ctaTitle}</h2><p>{site.ctaCopy}</p>
-        <div className="hero-actions"><Link className="button-gold" href="/contact">Plan your journey <ArrowUpRight aria-hidden size={17} /></Link></div>
-      </div></section>}
+        <div className="hero-actions"><Link className="button-gold" href="/contact">Plan your journey <ArrowUpRight aria-hidden size={17} /></Link><Link className="button-outline" href="/contact#content">Contact our travel team</Link></div>
+      </div></section>
     </main>
   );
 }

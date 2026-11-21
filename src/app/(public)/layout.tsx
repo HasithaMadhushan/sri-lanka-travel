@@ -1,6 +1,6 @@
 import { demoEnabled, previewEnabled } from "@/lib/preview";
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
+import { Compass, MessageCircle } from "lucide-react";
 import { TravelHeader } from "@/components/travel-header";
 import { getSite } from "@/lib/site";
 
@@ -10,14 +10,14 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <>
       <a href="#content" className="skip-link">Skip to content</a>
-      {demoEnabled() && <p className="demo-notice">Portfolio demo · Sample itineraries</p>}
-      <TravelHeader brand={site.brand} demo={demoEnabled()} />
+      {demoEnabled() && <p className="bg-[#173D32] px-4 py-2 text-center text-sm text-white">Portfolio demo · Sample itineraries · Inquiries disabled</p>}
+      <TravelHeader brand={site.brand} />
       <div id="content" tabIndex={-1}>{children}</div>
       <footer className="travel-footer">
         <div className="shell footer-grid">
-          <div><Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">S</span>{site.brand}</Link><p>{site.footer}</p></div>
+          <div><Link href="/" className="brand"><Compass aria-hidden /> {site.brand}</Link><p>{site.footer}</p></div>
           <div><h2>Explore</h2><Link href="/destinations">Destinations</Link><Link href="/tours">Tour packages</Link><Link href="/experiences">Experiences</Link><Link href="/gallery">Gallery</Link></div>
-          <div><h2>{demoEnabled() ? "About" : "Plan a trip"}</h2><Link href="/about">About us</Link>{!demoEnabled() && <Link href="/contact">Contact us</Link>}
+          <div><h2>Plan a trip</h2><Link href="/about">About us</Link><Link href="/contact">Contact us</Link>
             {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
             {site.phone && <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a>}
             {site.social.map(({ label, url }) => <a key={url} href={url}>{label}</a>)}

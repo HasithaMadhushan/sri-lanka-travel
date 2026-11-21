@@ -2,23 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, Compass, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export const publicLinks = [
-  ["About", "/about"], ["Destinations", "/destinations"],
-  ["Journeys", "/tours"], ["Experiences", "/experiences"], ["Gallery", "/gallery"],
+  ["Home", "/"], ["About", "/about"], ["Destinations", "/destinations"],
+  ["Tours", "/tours"], ["Experiences", "/experiences"], ["Gallery", "/gallery"], ["Contact", "/contact"],
 ] as const;
 
-export function TravelHeader({ brand, demo }: { brand: string; demo: boolean }) {
+export function TravelHeader({ brand }: { brand: string }) {
   const path = usePathname();
+  const [scrolled, setScrolled] = useState(false);
   const [openPath, setOpenPath] = useState("");
   const open = openPath === path;
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 20);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
   return (
-    <header className="travel-header">
+    <header className={`travel-header ${path === "/" && !scrolled && !open ? "transparent" : ""}`}>
       <div className="shell header-inner">
-        <Link href="/" className="brand" onClick={() => setOpenPath("")}><span className="brand-mark" aria-hidden="true">S</span>{brand}</Link>
+        <Link href="/" className="brand" onClick={() => setOpenPath("")}><Compass size={27} aria-hidden />{brand}</Link>
         <button type="button" className="mobile-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="travel-navigation" onClick={() => setOpenPath(open ? "" : path)}>
           {open ? <X aria-hidden /> : <Menu aria-hidden />}
         </button>
@@ -31,7 +38,7 @@ export function TravelHeader({ brand, demo }: { brand: string; demo: boolean }) 
           {publicLinks.map(([label, href]) => (
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined} onClick={() => setOpenPath("")}>{label}</Link>
           ))}
-          {!demo && <Link className="header-cta" href="/contact" onClick={() => setOpenPath("")}>Plan a trip <ArrowUpRight size={16} aria-hidden /></Link>}
+          <Link className="header-cta" href="/contact" onClick={() => setOpenPath("")}>Book your trip <ArrowUpRight size={16} aria-hidden /></Link>
         </nav>
       </div>
     </header>
