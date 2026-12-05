@@ -1,0 +1,54 @@
+import type { InquiryQuote, InquiryStatus } from "@/generated/prisma/client";
+import { sriLankanDate } from "@/lib/inquiry-schema";
+import { canViewQuote, quoteAmount, quoteDate, quotePath } from "@/lib/quotes";
+import { issueQuote, withdrawQuote } from "../quote-actions";
+
+const feedback: Record<string, string> = {
+  issued: "Quote issued. Share its private link with the traveler.",
+  withdrawn: "Quote withdrawn and its link disabled.",
+  accepted: "Withdraw the accepted quote before issuing a replacement.",
+  invalid: "Enter a quote total above zero, a deposit no greater than the total, and an expiry date of today or later.",
+  unavailable: "This inquiry or quote is no longer available for that action.",
+};
+
+export function QuotePanel({ inquiryId, status, quotes, result }: {
+  inquiryId: string;
+  status: InquiryStatus;
+  quotes: InquiryQuote[];
+  result?: string;
+}) {
+  const canIssue = status !== "CONFIRMED" && status !== "CANCELLED";
+  const acceptedQuote = quotes.some(({ acceptedAt, revokedAt }) => acceptedAt && !revokedAt);
+  return <section>
+    <h2>Travel quotes</h2>
+    {result && Object.hasOwn(feedback, result) && (
+      <p role={result === "issued" || result === "withdrawn" ? "status" : "alert"}>{feedback[result]}</p>
+    )}
+    {quotes.length > 0 && <ul className="divide-y divide-[var(--line)]">
+      {quotes.map((quote) => {
+        const available = canViewQuote({ ...quote, inquiry: { status } });
+        const label = quote.revokedAt ? "Withdrawn" : quote.acceptedAt ? "Accepted" : available ? "Awaiting response" : "Expired";
+        return <li className="py-4" key={quote.id}>
+          <p><strong>{quoteAmount(quote.currency, quote.total)}</strong> · {label} · Valid through {quoteDate(quote.expiresAt)}</p>
+          {quote.deposit.gt(0) && <p>Deposit {quoteAmount(quote.currency, quote.deposit)}</p>}
+          <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{quote.summary}</p>
+          {available && <a className="text-link mt-2" href={quotePath(quote.id)} target="_blank" rel="noreferrer">Open private quote link</a>}
+          {!quote.revokedAt && canIssue && <form action={withdrawQuote.bind(null, inquiryId, quote.id)} className="mt-2">
+            <button className="text-link">Withdraw quote</button>
+          </form>}
+        </li>;
+      })}
+    </ul>}
+    {canIssue && !acceptedQuote && <form action={issueQuote.bind(null, inquiryId)} className="admin-editor mt-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="sm:col-span-2">Quote for the traveler<textarea name="summary" required rows={4} maxLength={4000} /></label>
+        <label>Currency code<input name="currency" maxLength={3} minLength={3} required defaultValue="USD" /></label>
+        <label>Total<input name="total" inputMode="decimal" placeholder="1500.00" required /></label>
+        <label>Deposit (optional)<input name="deposit" inputMode="decimal" placeholder="300.00" /></label>
+        <label>Valid through (Sri Lanka time)<input name="validThrough" type="date" min={sriLankanDate()} required /></label>
+      </div>
+      {quotes.some(({ revokedAt }) => !revokedAt) && <p>Issuing a replacement disables the current quote link.</p>}
+      <button className="button-solid">Issue quote</button>
+    </form>}
+  </section>;
+}

@@ -21,7 +21,12 @@ export async function updateInquiry(form: FormData) {
     const current = await tx.inquiry.findUniqueOrThrow({ where: { id }, select: { status: true } });
     const changed = current.status !== status;
     if (!changed && !note) return;
-    if (changed) await tx.inquiry.update({ where: { id }, data: { status } });
+    if (changed) {
+      await tx.inquiry.update({ where: { id }, data: { status } });
+      if (status === "CANCELLED") await tx.inquiryQuote.updateMany({
+        where: { inquiryId: id, revokedAt: null }, data: { revokedAt: new Date() },
+      });
+    }
     await tx.inquiryNote.create({
       data: { inquiryId: id, actorId: actor.id, fromStatus: changed ? current.status : null, toStatus: changed ? status : null, text: note || null },
     });

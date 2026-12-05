@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
@@ -66,6 +66,13 @@ test("built application saves a tour inquiry and protects the admin dashboard", 
     assert.equal(inquiry.tour?.slug, "classic-sri-lanka");
     assert.equal(inquiry.deliveries.length, 2);
     assert.ok(inquiry.deliveries.every(({ status }) => status === "DISABLED"));
+
+    const expiredQuote = await db.inquiryQuote.create({
+      data: { inquiryId: inquiry.id, summary: "Expired quote", currency: "USD", total: 1500, deposit: 300, expiresAt: new Date(0) },
+    });
+    const signature = createHmac("sha256", process.env.AUTH_SECRET!).update(`travel-quote:v1:${expiredQuote.id}`).digest("base64url");
+    assert.equal((await fetch(`${base}/quotes/${expiredQuote.id}.${signature}`)).status, 404);
+    assert.equal((await fetch(`${base}/quotes/invalid-link`)).status, 404);
 
     await db.user.create({
       data: { name: "Smoke Test Administrator", email: adminEmail, role: "ADMIN", passwordHash: await hashPassword(password) },

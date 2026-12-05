@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { database } from "@/lib/db";
+import { demoEnabled } from "@/lib/preview";
+import { canViewQuote, quoteAmount, quoteDate, verifyQuoteToken } from "@/lib/quotes";
+import { getSite } from "@/lib/site";
+import { acceptQuote } from "./actions";
+
+export const metadata: Metadata = {
+  title: "Private travel quote",
+  description: "Review your private travel quote.",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
+
+export default async function PrivateQuotePage({ params }: { params: Promise<{ token: string }> }) {
+  await connection();
+  if (demoEnabled()) notFound();
+  const { token } = await params;
+  const id = verifyQuoteToken(token);
+  if (!id) notFound();
+  const quote = await database().inquiryQuote.findUnique({
+    where: { id },
+    include: { inquiry: { select: { reference: true, status: true } } },
+  });
+  if (!quote || !canViewQuote(quote)) notFound();
+  const site = await getSite();
+  const confirmed = quote.inquiry.status === "CONFIRMED";
+
+  return <main className="shell section-space">
+    <div className="mx-auto max-w-2xl space-y-6">
+      <p className="text-sm text-[var(--muted)]">{site.brand} · {quote.inquiry.reference}</p>
+      <h1 className="text-5xl">Your travel quote</h1>
+      <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{quote.summary}</p>
+      <dl className="grid gap-4 border-y border-[var(--line)] py-5 sm:grid-cols-3">
+        <div><dt>Total</dt><dd className="font-semibold">{quoteAmount(quote.currency, quote.total)}</dd></div>
+        {quote.deposit.gt(0) && <div><dt>Deposit required</dt><dd className="font-semibold">{quoteAmount(quote.currency, quote.deposit)}</dd></div>}
+        <div><dt>Valid through</dt><dd><time dateTime={quote.expiresAt.toISOString()}>{quoteDate(quote.expiresAt)}</time></dd></div>
+      </dl>
+      {confirmed ? <p>The agency has marked this inquiry as confirmed.</p> : quote.acceptedAt
+        ? <p role="status">Quote accepted. The agency will contact you with the next steps.</p>
+        : <form action={acceptQuote.bind(null, token)}>
+          <p className="mb-4">Accept the price and itinerary above. The agency will follow up to confirm the booking.</p>
+          <button className="button-solid">Accept quote</button>
+        </form>}
+    </div>
+  </main>;
+}

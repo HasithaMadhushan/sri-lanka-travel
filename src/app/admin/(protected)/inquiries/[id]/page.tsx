@@ -4,15 +4,20 @@ import { InquiryStatus } from "@/generated/prisma/enums";
 import { requireStaff } from "@/lib/auth";
 import { database } from "@/lib/db";
 import { retryDelivery, updateInquiry } from "../actions";
+import { QuotePanel } from "./quote-panel";
 
-export default async function InquiryDetail({ params }: { params: Promise<{ id: string }> }) {
+export default async function InquiryDetail({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ quote?: string }>;
+}) {
   await requireStaff();
-  const { id } = await params;
+  const [{ id }, { quote }] = await Promise.all([params, searchParams]);
   const inquiry = await database().inquiry.findUnique({
     where: { id }, include: {
       destination: { select: { title: true } }, tour: { select: { title: true } }, experience: { select: { title: true } },
       notes: { orderBy: { createdAt: "desc" }, include: { actor: { select: { name: true } } } },
       deliveries: { orderBy: { kind: "asc" } },
+      quotes: { orderBy: { createdAt: "desc" } },
     },
   });
   if (!inquiry) notFound();
@@ -43,6 +48,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         {note.text && <p>{note.text}</p>}
       </li>)}</ul> : <p>No activity recorded for this inquiry.</p>}
     </section>
+    <QuotePanel inquiryId={id} status={inquiry.status} quotes={inquiry.quotes} result={quote} />
     <section>
       <h2>Email delivery</h2>
       <ul>{inquiry.deliveries.map((item) => <li key={item.id}>
