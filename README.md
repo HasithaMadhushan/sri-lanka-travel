@@ -27,6 +27,8 @@ Provision an admin using `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` suppli
 
 Administrators can create, edit, publish, unpublish, archive, and restore destinations, tours, and experiences. Archive keeps entries available in historical inquiry records. Edit each entry's SEO and social sharing metadata in its editor. Use **SEO management** for the homepage title, description, canonical URL and sharing metadata. Gallery and route items can be reordered before saving. Tour itinerary rows use the format `Title | Description`.
 
+Use **Travel guides** to write articles with an author byline, optional cover image, and optional destination. Separate paragraphs with blank lines and use `## Heading` on its own block for section headings. The URL becomes fixed on first publication. Publishing adds the guide to the public list and production sitemap. Clearing **Published** removes it from public view while keeping the draft.
+
 Upload JPEG, PNG, and WebP files up to 3 MB under **Gallery** with Cloudinary configured. Add descriptive alt text and record source and license information for third-party photos. Uploaded assets are available in catalog and website image selectors. Removing a gallery entry preserves the asset for pages that still use it.
 
 Approve genuine testimonials before publishing. Demo testimonials display only in preview. Only administrators can manage public content. Administrators and staff can work with customer records and inquiries. Public catalog, gallery, testimonial and website settings reads use a five-minute data cache. Dashboard content edits expire it immediately.

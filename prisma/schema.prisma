@@ -68,6 +68,7 @@ model Media {
   experience  Experience[]
   gallery     GalleryImage[]
   testimonials Testimonial[]
+  guides       Guide[]
 }
 
 model Destination {
@@ -95,7 +96,27 @@ model Destination {
   tours       TourDestination[]
   experiences Experience[]
   inquiries   Inquiry[]
+  guides      Guide[]
   @@index([published, archivedAt, category])
+}
+
+model Guide {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  summary     String
+  body        String
+  author      String
+  published   Boolean  @default(false)
+  publishedAt DateTime?
+  updatedAt   DateTime @updatedAt
+  coverId     String?
+  cover       Media? @relation(fields: [coverId], references: [id], onDelete: SetNull)
+  destinationId String?
+  destination Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+
+  @@index([published, publishedAt])
+  @@index([destinationId])
 }
 
 model DestinationImage {

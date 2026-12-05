@@ -31,6 +31,9 @@ test("built application saves a tour inquiry and protects the admin dashboard", 
     const denied = await fetch(`${base}/admin`, { redirect: "manual" });
     assert.equal(denied.status, 307);
     assert.equal(denied.headers.get("location"), "/admin/sign-in");
+    const anonymousGuideEditor = await fetch(`${base}/admin/guides/new`, { redirect: "manual" });
+    assert.equal(anonymousGuideEditor.status, 307);
+    assert.equal(anonymousGuideEditor.headers.get("location"), "/admin/sign-in");
 
     const tour = await fetch(`${base}/tours/classic-sri-lanka`);
     assert.equal(tour.status, 200);
@@ -79,10 +82,15 @@ test("built application saves a tour inquiry and protects the admin dashboard", 
     const dashboard = await fetch(`${base}/admin`, { headers: { cookie: cookies }, redirect: "manual" });
     assert.equal(dashboard.status, 200);
     assert.match(await dashboard.text(), new RegExp(saved.reference));
+    const guideEditor = await fetch(`${base}/admin/guides/new`, { headers: { cookie: cookies }, redirect: "manual" });
+    assert.equal(guideEditor.status, 200);
     await db.user.update({ where: { email: adminEmail }, data: { role: "STAFF" } });
     const forbidden = await fetch(`${base}/admin/catalog/destinations/new`, { headers: { cookie: cookies }, redirect: "manual" });
     assert.equal(forbidden.status, 307);
     assert.equal(forbidden.headers.get("location"), "/admin");
+    const staffGuideEditor = await fetch(`${base}/admin/guides/new`, { headers: { cookie: cookies }, redirect: "manual" });
+    assert.equal(staffGuideEditor.status, 307);
+    assert.equal(staffGuideEditor.headers.get("location"), "/admin");
   } finally {
     const exited = server.exitCode === null && server.signalCode === null ? once(server, "exit") : Promise.resolve();
     server.kill();
