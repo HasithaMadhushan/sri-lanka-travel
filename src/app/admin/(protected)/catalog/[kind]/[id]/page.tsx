@@ -9,7 +9,7 @@ import { isKind, names } from "../../kinds";
 type Props = { params: Promise<{ kind: string; id: string }>; searchParams: Promise<{ result?: string }> };
 const feedback: Record<string, string> = {
   saved: "Catalog changes saved.",
-  invalid: "Check the fields. Slugs use lowercase letters, numbers and hyphens. If supplied, itinerary rows must match the trip duration and use Title | Description. Set both price and currency together.",
+  invalid: "Check the fields. Slugs use lowercase letters, numbers and hyphens. Set both coordinates or leave both blank. If supplied, itinerary rows must match the trip duration and use Title | Description. Set both price and currency together.",
   duplicate: "That slug is already in use in this section.",
   unavailable: "The entry or a selected asset is no longer available.",
 };
@@ -60,6 +60,8 @@ export default async function CatalogEditor({ params, searchParams }: Props) {
         {kind === "destinations" && <section>
           <h2>Destination guide</h2>
           <label>Location<input name="location" required maxLength={120} defaultValue={destination?.location} /></label>
+          <label>Map latitude<input type="number" name="latitude" min={-90} max={90} step="any" defaultValue={destination?.latitude ?? ""} /></label>
+          <label>Map longitude<input type="number" name="longitude" min={-180} max={180} step="any" defaultValue={destination?.longitude ?? ""} /></label>
           <label>Things to do, one per line<textarea name="thingsToDo" defaultValue={destination?.thingsToDo.join("\n")} /></label>
           <label>Attractions, one per line<textarea name="attractions" defaultValue={destination?.attractions.join("\n")} /></label>
           <label>Best time to visit<textarea name="bestTime" maxLength={1800} defaultValue={destination?.bestTime || ""} /></label>

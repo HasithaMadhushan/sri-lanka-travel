@@ -77,6 +77,8 @@ model Destination {
   title       String
   category    String
   location    String
+  latitude    Float?
+  longitude   Float?
   summary     String
   description String
   thingsToDo  String[]

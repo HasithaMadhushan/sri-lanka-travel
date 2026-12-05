@@ -5,8 +5,10 @@ import { z } from "zod";
 import { CatalogCard } from "@/components/catalog-card";
 import { StructuredData } from "@/components/structured-data";
 import { Lightbox } from "@/components/lightbox";
+import { RouteMap, type MapStop } from "@/components/route-map";
 import { TravelImage } from "@/components/travel-media";
 import { collections, getCatalog, isCollection } from "@/lib/catalog";
+import { sampleMapCoordinates } from "@/lib/sample-map-coordinates";
 
 type Props = { params: Promise<{ collection: string; slug: string }> };
 
@@ -48,6 +50,20 @@ function List({ title, items }: { title: string; items: string[] }) {
   return <section><h2>{title}</h2><ul>{items.map((item) => <li key={item}>{item}</li>)}</ul></section>;
 }
 
+function mapStop(place: {
+  title: string;
+  slug: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  sample: boolean;
+}, index: number): MapStop[] {
+  const coordinates: MapStop["coordinates"] | undefined =
+    typeof place.longitude === "number" && typeof place.latitude === "number"
+      ? [place.longitude, place.latitude]
+      : place.sample && Object.hasOwn(sampleMapCoordinates, place.slug) ? sampleMapCoordinates[place.slug] : undefined;
+  return coordinates ? [{ title: place.title, position: index + 1, coordinates }] : [];
+}
+
 export default async function DetailPage({ params }: Props) {
   const { collection, entry, catalog } = await getEntry(params);
   const context = `${collections[collection].singular}=${entry.slug}`;
@@ -60,6 +76,10 @@ export default async function DetailPage({ params }: Props) {
       : catalog.tours.filter((tour) => entry.tours.some(({ id }) => id === tour.id));
   const base = process.env.NEXT_PUBLIC_SITE_URL;
   const path = `/${collection}/${entry.slug}`;
+  const route = "duration" in entry ? entry.destinations.map(({ destination }) => destination) : [];
+  const mappedPlaces = "location" in entry ? [entry] : route;
+  const stops = mappedPlaces.flatMap(mapStop);
+  const mapStyle = process.env.MAP_STYLE_URL?.trim() || "https://tiles.openfreemap.org/styles/liberty";
   return (
     <main>
       {base && !entry.sample && <StructuredData value={{
@@ -93,9 +113,17 @@ export default async function DetailPage({ params }: Props) {
             <List title="Popular attractions" items={entry.attractions} />
             {entry.bestTime && <section><h2>When to visit</h2><p>{entry.bestTime}</p>{entry.seasonSource?.startsWith("https://") && <a href={entry.seasonSource}>Seasonal guidance source</a>}</section>}
             <List title="Travel tips" items={entry.tips} />
+            {!!stops.length && <section><h2>Location</h2>
+              <RouteMap stops={stops} total={1} style={mapStyle} sample={entry.sample} />
+            </section>}
           </>}
           {"duration" in entry && <>
-            {!!entry.destinations.length && <section><h2>Along the route</h2><ul>{entry.destinations.map(({ destination }) => <li key={destination.id}><Link href={`/destinations/${destination.slug}`}>{destination.title}</Link></li>)}</ul></section>}
+            {!!route.length && <section><h2>Along the route</h2>
+              <ol className="mt-3 list-decimal pl-6">{route.map((destination) => (
+                <li key={destination.id}><Link href={`/destinations/${destination.slug}`}>{destination.title}</Link></li>
+              ))}</ol>
+              {!!stops.length && <RouteMap stops={stops} total={route.length} style={mapStyle} sample={route.some(({ sample }) => sample)} />}
+            </section>}
             {!!entry.itinerary.length && <section><h2>Day-by-day itinerary</h2>{entry.itinerary.map((day) => (
               <details key={day.day}><summary>Day {day.day} · {day.title}</summary><p>{day.description}</p></details>
             ))}</section>}

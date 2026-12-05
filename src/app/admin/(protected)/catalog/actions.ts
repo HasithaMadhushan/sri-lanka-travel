@@ -13,6 +13,8 @@ const id = z.string().regex(/^[a-z0-9-]{1,80}$/);
 const slug = z.string().min(2).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const https = z.url({ protocol: /^https$/ });
 const text = (length: number) => z.string().trim().min(1).max(length);
+const coordinate = (limit: number) => z.string().regex(/^-?(?:\d+(?:\.\d+)?|\.\d+)$/)
+  .transform(Number).pipe(z.number().min(-limit).max(limit)).nullable();
 
 export async function saveCatalogEntry(kind: string, entryId: string, form: FormData) {
   const actor = await requireStaff(true);
@@ -42,8 +44,11 @@ export async function saveCatalogEntry(kind: string, entryId: string, form: Form
   const row = z.array(text(1500)).max(60);
   const destination = z.object({
     category: text(80), location: text(120), bestTime: z.string().max(1800),
+    latitude: coordinate(90), longitude: coordinate(180),
     seasonSource: z.union([https, z.literal("")]), thingsToDo: row, attractions: row, tips: row,
-  }).safeParse({ category: read("category"), location: read("location"), bestTime: read("bestTime"), seasonSource: read("seasonSource"),
+  }).refine(({ latitude, longitude }) => (latitude === null) === (longitude === null))
+  .safeParse({ category: read("category"), location: read("location"), bestTime: read("bestTime"), seasonSource: read("seasonSource"),
+    latitude: read("latitude") || null, longitude: read("longitude") || null,
     thingsToDo: lines("thingsToDo"), attractions: lines("attractions"), tips: lines("tips") });
 
   const dayLines = lines("itinerary").map((line, index) => {
@@ -83,7 +88,9 @@ export async function saveCatalogEntry(kind: string, entryId: string, form: Form
         const shared = { ...common.data, seo: Object.fromEntries(Object.entries(common.data.seo).filter(([, value]) => value !== "")) };
         const images = gallery.data.map((mediaId, position) => ({ mediaId, position }));
         if (kind === "destinations" && destination.success) {
-          const data = { ...shared, ...destination.data };
+          const { latitude, longitude, ...details } = destination.data;
+          const coordinates = form.has("latitude") || form.has("longitude") ? { latitude, longitude } : {};
+          const data = { ...shared, ...details, ...coordinates };
           savedId = entryId === "new"
             ? (await tx.destination.create({ data: { ...data, images: { create: images } } })).id
             : (await tx.destination.update({ where: { ...where, archivedAt: null }, data: { ...data, images: { deleteMany: {}, create: images } } })).id;

@@ -76,6 +76,7 @@ h3{font-size:1.65rem}
 .detail-copy p,.detail-copy ul,.inquire-aside p{margin-top:.85rem}
 .detail-copy ul{list-style:disc;padding-left:1.4rem}
 .detail-copy details{margin-top:.8rem;padding:.8rem;border-bottom:1px solid var(--line)}
+.route-map-pin{display:grid;place-items:center;width:2.25rem;height:2.25rem;border:2px solid white;border-radius:50%;background:var(--forest);color:white;font-size:.8rem;font-weight:700;box-shadow:0 1px 5px #102c2560}
 .inquire-aside{align-self:start;background:var(--beige);padding:1.5rem;position:sticky;top:100px}
 .inquire-aside h2{font-size:1.85rem}
 .inquire-aside a,.related-tours .catalog-grid{margin-top:1rem}

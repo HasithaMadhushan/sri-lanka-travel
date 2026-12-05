@@ -25,6 +25,7 @@
     "dotenv": "^18.0.10",
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.77.0",
+    "maplibre-gl": "6.21.0",
     "next": "16.4.6",
     "next-auth": "^4.24.15",
     "pg": "^8.23.1",

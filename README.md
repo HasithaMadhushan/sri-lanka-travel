@@ -29,6 +29,8 @@ Administrators can create, edit, publish, unpublish, archive, and restore destin
 
 Use **Travel guides** to write articles with an author byline, optional cover image, and optional destination. Separate paragraphs with blank lines and use `## Heading` on its own block for section headings. The URL becomes fixed on first publication. Publishing adds the guide to the public list and production sitemap. Clearing **Published** removes it from public view while keeping the draft.
 
+Enter both map coordinates in a destination editor to show its pin on the destination and on tours that include it. Tour maps follow the saved stop order. Lines connect adjacent mapped stops as an itinerary overview. Maps load when a visitor opens them and retain the tile provider's attribution. They use [OpenFreeMap Liberty](https://openfreemap.org/quick_start/) by default. To use another provider, set `MAP_STYLE_URL` to a browser-accessible MapLibre style URL and retain its data attribution. Approximate preview pins use the [GeoNames gazetteer](https://www.geonames.org/export/).
+
 Upload JPEG, PNG, and WebP files up to 3 MB under **Gallery** with Cloudinary configured. Add descriptive alt text and record source and license information for third-party photos. Uploaded assets are available in catalog and website image selectors. Removing a gallery entry preserves the asset for pages that still use it.
 
 Approve genuine testimonials before publishing. Demo testimonials display only in preview. Only administrators can manage public content. Administrators and staff can work with customer records and inquiries. Public catalog, gallery, testimonial and website settings reads use a five-minute data cache. Dashboard content edits expire it immediately.
