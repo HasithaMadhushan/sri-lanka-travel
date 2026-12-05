@@ -52,6 +52,7 @@ export default async function DetailPage({ params }: Props) {
   const { collection, entry, catalog } = await getEntry(params);
   const context = `${collections[collection].singular}=${entry.slug}`;
   const inquiry = `/contact?${context}${"location" in entry ? "&place=" + encodeURIComponent(entry.title) : ""}`;
+  const inquiryLabel = collection === "tours" ? "Inquire about this tour" : "Plan your trip";
   const packages = "location" in entry
     ? catalog.tours.filter((tour) => tour.destinations.some(({ destinationId }) => destinationId === entry.id))
     : "duration" in entry
@@ -79,6 +80,9 @@ export default async function DetailPage({ params }: Props) {
           <p className="eyebrow">{entry.sample ? "Sample · " : ""}{"location" in entry ? entry.location : "duration" in entry ? `${entry.duration} days · ${entry.category}` : "Sri Lanka experience"}</p>
           <h1>{entry.title}</h1>
           <p>{entry.summary}</p>
+          <div className="mt-6 hidden max-[650px]:block">
+            <Link className={entry.cover ? "button-gold" : "button-solid"} href={inquiry}>{inquiryLabel}</Link>
+          </div>
         </div>
       </section>
       <div className="shell section-space detail-layout">
@@ -108,7 +112,7 @@ export default async function DetailPage({ params }: Props) {
           <h2>Plan this journey</h2>
           {"price" in entry && entry.price && entry.currency && !entry.sample && <p>From {entry.currency} {entry.price.toString()}</p>}
           <p>Share your dates and travel preferences with our team.</p>
-          <Link className="button-solid" href={inquiry}>{collection === "tours" ? "Inquire about this tour" : "Plan your trip"}</Link>
+          <Link className="button-solid" href={inquiry}>{inquiryLabel}</Link>
         </aside>
       </div>
       {!!packages.length && <section className="shell section-space related-tours"><h2>Related tours</h2><div className="catalog-grid">{packages.slice(0, 3).map((tour) => <CatalogCard item={tour} key={tour.slug} collection="tours" />)}</div></section>}
