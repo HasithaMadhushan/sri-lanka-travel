@@ -34,6 +34,21 @@ enum DeliveryStatus {
   DISABLED
 }
 
+enum DepositStatus {
+  STARTED
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  CHARGEDBACK
+  REVIEW
+}
+
+enum PayHereMode {
+  SANDBOX
+  LIVE
+}
+
 model User {
   id           String    @id @default(cuid())
   name         String
@@ -299,8 +314,24 @@ model InquiryQuote {
   acceptedAt DateTime?
   revokedAt  DateTime?
   createdAt  DateTime @default(now())
+  deposits   QuoteDeposit[]
 
   @@index([inquiryId, createdAt])
+}
+
+model QuoteDeposit {
+  id                 String        @id @default(cuid())
+  quoteId            String
+  quote              InquiryQuote  @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+  mode               PayHereMode
+  status             DepositStatus @default(STARTED)
+  currency           String        @db.Char(3)
+  amount             Decimal       @db.Decimal(12, 2)
+  providerPaymentIds String[]      @default([])
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([quoteId, createdAt])
 }
 
 model InquiryNote {

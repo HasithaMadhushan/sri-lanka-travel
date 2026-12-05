@@ -1,4 +1,4 @@
-import type { InquiryQuote, InquiryStatus } from "@/generated/prisma/client";
+import type { InquiryQuote, InquiryStatus, QuoteDeposit } from "@/generated/prisma/client";
 import { sriLankanDate } from "@/lib/inquiry-schema";
 import { canViewQuote, quoteAmount, quoteDate, quotePath } from "@/lib/quotes";
 import { issueQuote, withdrawQuote } from "../quote-actions";
@@ -14,7 +14,7 @@ const feedback: Record<string, string> = {
 export function QuotePanel({ inquiryId, status, quotes, result }: {
   inquiryId: string;
   status: InquiryStatus;
-  quotes: InquiryQuote[];
+  quotes: (InquiryQuote & { deposits: QuoteDeposit[] })[];
   result?: string;
 }) {
   const canIssue = status !== "CONFIRMED" && status !== "CANCELLED";
@@ -32,6 +32,16 @@ export function QuotePanel({ inquiryId, status, quotes, result }: {
           <p><strong>{quoteAmount(quote.currency, quote.total)}</strong> · {label} · Valid through {quoteDate(quote.expiresAt)}</p>
           {quote.deposit.gt(0) && <p>Deposit {quoteAmount(quote.currency, quote.deposit)}</p>}
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{quote.summary}</p>
+          {quote.deposits.length > 0 && <ul className="mt-2 list-disc pl-5">
+            {quote.deposits.map((deposit) => (
+              <li key={deposit.id}>
+                {quoteAmount(deposit.currency, deposit.amount)} · {deposit.status.replaceAll("_", " ").toLowerCase()}
+                {deposit.mode === "SANDBOX" && " · test"}
+                {" · Order "}{deposit.id}
+                {deposit.providerPaymentIds.length > 0 && ` · PayHere ${deposit.providerPaymentIds.join(", ")}`}
+              </li>
+            ))}
+          </ul>}
           {available && <a className="text-link mt-2" href={quotePath(quote.id)} target="_blank" rel="noreferrer">Open private quote link</a>}
           {!quote.revokedAt && canIssue && <form action={withdrawQuote.bind(null, inquiryId, quote.id)} className="mt-2">
             <button className="text-link">Withdraw quote</button>

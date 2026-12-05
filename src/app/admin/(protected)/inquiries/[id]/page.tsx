@@ -17,7 +17,7 @@ export default async function InquiryDetail({ params, searchParams }: {
       destination: { select: { title: true } }, tour: { select: { title: true } }, experience: { select: { title: true } },
       notes: { orderBy: { createdAt: "desc" }, include: { actor: { select: { name: true } } } },
       deliveries: { orderBy: { kind: "asc" } },
-      quotes: { orderBy: { createdAt: "desc" } },
+      quotes: { orderBy: { createdAt: "desc" }, include: { deposits: { orderBy: { createdAt: "desc" } } } },
     },
   });
   if (!inquiry) notFound();

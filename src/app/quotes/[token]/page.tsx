@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { database } from "@/lib/db";
+import { blockingDepositStatuses, checkoutCurrencies, payHereConfig } from "@/lib/payhere";
 import { demoEnabled } from "@/lib/preview";
 import { canViewQuote, quoteAmount, quoteDate, verifyQuoteToken } from "@/lib/quotes";
 import { getSite } from "@/lib/site";
 import { acceptQuote } from "./actions";
+import { DepositForm } from "./deposit-form";
 
 export const metadata: Metadata = {
   title: "Private travel quote",
@@ -22,11 +24,22 @@ export default async function PrivateQuotePage({ params }: { params: Promise<{ t
   if (!id) notFound();
   const quote = await database().inquiryQuote.findUnique({
     where: { id },
-    include: { inquiry: { select: { reference: true, status: true } } },
+    include: {
+      inquiry: { select: { reference: true, status: true } },
+      deposits: { orderBy: { createdAt: "desc" }, take: 1, select: { status: true } },
+    },
   });
   if (!quote || !canViewQuote(quote)) notFound();
   const site = await getSite();
   const confirmed = quote.inquiry.status === "CONFIRMED";
+  const config = payHereConfig();
+  const deposit = quote.acceptedAt ? await database().quoteDeposit.findFirst({
+    where: { quote: { inquiryId: quote.inquiryId }, status: { in: [...blockingDepositStatuses] } },
+    select: { quoteId: true, status: true, mode: true },
+    orderBy: { createdAt: "desc" },
+  }) : null;
+  const canStartDeposit = !confirmed && !!quote.acceptedAt && !deposit && quote.deposit.gt(0)
+    && config && checkoutCurrencies.some((currency) => currency === quote.currency);
 
   return <main className="shell section-space">
     <div className="mx-auto max-w-2xl space-y-6">
@@ -39,11 +52,19 @@ export default async function PrivateQuotePage({ params }: { params: Promise<{ t
         <div><dt>Valid through</dt><dd><time dateTime={quote.expiresAt.toISOString()}>{quoteDate(quote.expiresAt)}</time></dd></div>
       </dl>
       {confirmed ? <p>The agency has marked this inquiry as confirmed.</p> : quote.acceptedAt
-        ? <p role="status">Quote accepted. The agency will contact you with the next steps.</p>
+        ? <p role="status">Quote accepted.{!canStartDeposit && !deposit && " The agency will contact you with the next steps."}</p>
         : <form action={acceptQuote.bind(null, token)}>
           <p className="mb-4">Accept the price and itinerary above. The agency will follow up to confirm the booking.</p>
           <button className="button-solid">Accept quote</button>
         </form>}
+      {deposit && <p role="status">
+        {deposit.quoteId !== quote.id || deposit.status === "REVIEW" || deposit.status === "CHARGEDBACK"
+          ? "The agency needs to review the deposit for this inquiry."
+          : deposit.status === "PAID"
+            ? deposit.mode === "SANDBOX" ? "Test deposit received." : "Deposit received."
+            : "Checkout is awaiting payment confirmation. Refresh this page to check again."}
+      </p>}
+      {canStartDeposit && <DepositForm token={token} sandbox={config.mode === "SANDBOX"} />}
     </div>
   </main>;
 }
