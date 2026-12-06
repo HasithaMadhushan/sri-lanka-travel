@@ -1,17 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { LazyMotion, domAnimation, useReducedMotion } from "framer-motion";
-import * as m from "framer-motion/m";
+import { lazy, Suspense, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { TravelImage, type TravelMedia } from "@/components/travel-media";
+
+const AnimatedPhoto = lazy(() => import("./lightbox-photo"));
 
 export function Lightbox({ images }: { images: TravelMedia[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(false);
   const photo = images[index];
-  const reduceMotion = useReducedMotion();
   function next(step: number) {
     setIndex((current) => (current + step + images.length) % images.length);
   }
@@ -21,10 +21,14 @@ export function Lightbox({ images }: { images: TravelMedia[] }) {
       {images.map((image, position) => <button className="catalog-card-image" type="button" key={position} aria-label={`View photo: ${image.alt}`} onClick={(event) => {
         trigger.current = event.currentTarget;
         setIndex(position);
+        setOpen(true);
         dialog.current?.showModal();
       }}><TravelImage media={image} /></button>)}
     </div>
-    <dialog ref={dialog} className="lightbox" aria-label="Travel photos" onClose={() => trigger.current?.focus()} onKeyDown={(event) => {
+    <dialog ref={dialog} className="lightbox" aria-label="Travel photos" onClose={() => {
+      setOpen(false);
+      trigger.current?.focus();
+    }} onKeyDown={(event) => {
       if (event.key === "ArrowLeft") next(-1);
       if (event.key === "ArrowRight") next(1);
     }}>
@@ -32,11 +36,9 @@ export function Lightbox({ images }: { images: TravelMedia[] }) {
         <p aria-live="polite">{index + 1} / {images.length}</p>
         <button type="button" autoFocus className="lightbox-control" aria-label="Close" onClick={() => dialog.current?.close()}><X /></button>
       </div>
-      <LazyMotion features={domAnimation}>
-        <m.div key={index} initial={reduceMotion ? false : { opacity: 0.65 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>
-          <TravelImage media={photo} sizes="90vw" />
-        </m.div>
-      </LazyMotion>
+      {open && <Suspense fallback={<TravelImage media={photo} sizes="(max-width: 1220px) 90vw, 1068px" quality={75} />}>
+        <AnimatedPhoto key={index} photo={photo} />
+      </Suspense>}
       <div className="lightbox-controls">
         <button type="button" className="lightbox-control" aria-label="Previous photo" onClick={() => next(-1)}><ChevronLeft /></button>
         <p>{photo.caption || photo.alt}</p>

@@ -4,7 +4,10 @@ import { stagingEnabled } from "./src/lib/preview";
 const nextConfig: NextConfig = {
   devIndicators: false,
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
-  images: { remotePatterns: process.env.CLOUDINARY_CLOUD_NAME ? [{ protocol: "https", hostname: "res.cloudinary.com", pathname: `/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/**` }] : [] },
+  images: {
+    qualities: [65, 75],
+    remotePatterns: process.env.CLOUDINARY_CLOUD_NAME ? [{ protocol: "https", hostname: "res.cloudinary.com", pathname: `/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/**` }] : [],
+  },
   async headers() {
     const headers = [{
       source: "/quotes/:path*",

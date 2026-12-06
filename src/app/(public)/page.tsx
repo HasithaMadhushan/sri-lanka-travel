@@ -60,7 +60,7 @@ export default async function Home() {
       <section className="shell section-space home-intro">
         <div><p className="eyebrow">A journey of your own</p><h2>Experience Sri Lanka beyond expectations.</h2>
           <p>{site.about}</p><Link href="/about" className="text-link">About our approach <ArrowUpRight size={17} aria-hidden /></Link></div>
-        {introPhoto && <TravelImage media={introPhoto} className="intro-photo" sizes="(max-width: 650px) 100vw, 45vw" />}
+        {introPhoto && <TravelImage media={introPhoto} className="intro-photo" sizes="(max-width: 650px) calc(100vw - 2rem), (max-width: 1276px) calc(46vw - 3rem), 538px" />}
       </section>
       <section className="section-tint" id="destinations"><div className="shell section-space">
         <div className="section-heading"><div><p className="eyebrow">Where to go</p><h2>Landscapes worth lingering in.</h2></div><Link href="/destinations" className="text-link">All destinations <ArrowUpRight size={17} aria-hidden /></Link></div>
