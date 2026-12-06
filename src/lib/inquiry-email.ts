@@ -2,6 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import { Resend } from "resend";
 import { database } from "@/lib/db";
+import { inquiryCopy, inquiryLanguage } from "@/lib/inquiry-copy";
 
 export async function deliverInquiryEmail(id: string) {
   if (process.env.ENABLE_INQUIRY_EMAIL !== "true") return;
@@ -16,6 +17,7 @@ export async function deliverInquiryEmail(id: string) {
   const delivery = await db.emailDelivery.findUniqueOrThrow({ where: { id }, include: { inquiry: true } });
   const { inquiry } = delivery;
   const agency = delivery.kind === "AGENCY";
+  const copy = inquiryCopy[inquiryLanguage(inquiry.language)];
   const from = process.env.RESEND_FROM_EMAIL;
   const to = agency ? process.env.CONTACT_EMAIL : inquiry.email;
   const apiKey = process.env.RESEND_API_KEY;
@@ -26,10 +28,10 @@ export async function deliverInquiryEmail(id: string) {
     } else {
       const response = await new Resend(apiKey).emails.send({
         from, to,
-        subject: agency ? `New Sri Lanka inquiry ${inquiry.reference}` : `We received your inquiry ${inquiry.reference}`,
+        subject: agency ? `New Sri Lanka inquiry ${inquiry.reference}` : `${copy.emailSubject} ${inquiry.reference}`,
         text: agency
           ? `A new inquiry (${inquiry.reference}) is ready for review. Sign in to the dashboard to see the traveler's details.`
-          : `Thank you for planning your Sri Lanka trip with us. Your inquiry reference is ${inquiry.reference}. Our team will follow up to discuss your journey.`,
+          : `${copy.emailIntro} ${inquiry.reference}. ${copy.emailFollowUp}`,
       }, { idempotencyKey: `travel/inquiry/${id}` });
       result = response.data
         ? { status: "SENT", providerId: response.data.id }

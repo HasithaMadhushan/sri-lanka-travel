@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { InquiryStatus } from "@/generated/prisma/enums";
 import { requireStaff } from "@/lib/auth";
 import { database } from "@/lib/db";
+import { guideLanguageNames } from "@/lib/guide-languages";
+import { inquiryLanguage } from "@/lib/inquiry-copy";
 import { retryDelivery, updateInquiry } from "../actions";
 import { QuotePanel } from "./quote-panel";
 
@@ -24,6 +26,7 @@ export default async function InquiryDetail({ params, searchParams }: {
   const date = (value: Date) => value.toISOString().slice(0, 10);
   const values = {
     Traveler: inquiry.name, Email: inquiry.email, Telephone: inquiry.phone, Country: inquiry.country,
+    "Inquiry language": guideLanguageNames[inquiryLanguage(inquiry.language)],
     Destination: inquiry.destination?.title || inquiry.preferredPlace, Tour: inquiry.tour?.title, Experience: inquiry.experience?.title,
     Dates: `${date(inquiry.arrival)} to ${date(inquiry.departure)}`, Travelers: `${inquiry.adults} adults, ${inquiry.children} children`,
     "Travel style": inquiry.style, Budget: inquiry.budget, Message: inquiry.message,

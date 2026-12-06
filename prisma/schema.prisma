@@ -293,6 +293,7 @@ model Inquiry {
   phone          String
   country        String
   preferredPlace String
+  language       String @default("en")
   arrival        DateTime @db.Date
   departure      DateTime @db.Date
   adults         Int

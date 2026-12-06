@@ -50,6 +50,10 @@ export default async function GuidePage({ params }: Props) {
   const dateLabel = new Intl.DateTimeFormat(labels.dateLocale, { dateStyle: "long", timeZone: "Asia/Colombo" });
   const destination = guide.destination;
   const showDestination = destination?.published && !destination.archivedAt && !destination.sample;
+  const inquiryParams = new URLSearchParams();
+  if (language !== "en") inquiryParams.set("lang", language);
+  if (showDestination) inquiryParams.set("destination", destination.slug);
+  const inquiryHref = inquiryParams.size ? `/contact?${inquiryParams}` : "/contact";
   return <main>
     {base && <StructuredData value={{
       "@context": "https://schema.org",
@@ -89,7 +93,7 @@ export default async function GuidePage({ params }: Props) {
           ))}
           <div className="flex flex-wrap gap-4 border-t border-[var(--line)] pt-6">
             {showDestination && <Link className="text-link" href={`/destinations/${destination.slug}`}>{labels.explore} {destination.title}</Link>}
-            <Link className="button-solid" href={showDestination ? `/contact?destination=${destination.slug}` : "/contact"}>{labels.plan}</Link>
+            <Link className="button-solid" href={inquiryHref}>{labels.plan}</Link>
           </div>
         </div>
       </div>

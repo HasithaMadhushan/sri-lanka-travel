@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { guideTranslationLanguages } from "@/lib/guide-languages";
 
 export function sriLankanDate(now = new Date()) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Colombo" }).format(now);
@@ -15,6 +16,7 @@ export const inquirySchema = z.object({
   email: z.email("Enter a valid email address.").trim().toLowerCase().max(254),
   phone: z.string().trim().regex(/^\+?[\d ().-]{7,30}$/, "Enter a telephone number with its country code."),
   country: z.string().trim().min(2, "Enter your country.").max(100),
+  language: z.enum(["en", ...guideTranslationLanguages]).optional(),
   preferredPlace: z.string().trim().min(2, "Choose a destination or enter Flexible.").max(120),
   arrival: z.iso.date(),
   departure: z.iso.date(),

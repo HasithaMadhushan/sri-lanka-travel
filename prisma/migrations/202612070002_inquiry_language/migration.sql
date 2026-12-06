@@ -1,0 +1,1 @@
+ALTER TABLE "Inquiry" ADD COLUMN "language" TEXT NOT NULL DEFAULT 'en';
