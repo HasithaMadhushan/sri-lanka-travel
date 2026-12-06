@@ -55,9 +55,9 @@ npm audit
 
 Use a dedicated Neon database or branch for each Vercel environment. Supply the pooled connection as `DATABASE_URL` and the direct connection as `DIRECT_URL`. Run `npx prisma migrate deploy` once as a controlled release step before switching traffic to a release that needs the migration. Seed development and preview databases only.
 
-Set `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin in production and generate a production-specific `AUTH_SECRET`. Auth.js v4 reads `NEXTAUTH_URL`. Configure the Cloudinary API credentials in server-only environment variables. Set `RESEND_API_KEY`, a verified `RESEND_FROM_EMAIL`, and the agency `CONTACT_EMAIL` before enabling `ENABLE_INQUIRY_EMAIL=true`. Configure the WhatsApp business number in international format if that channel is available.
+Set `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin in production and generate a production-specific `AUTH_SECRET`. Auth.js v4 reads `NEXTAUTH_URL`. Set the correct `NEXT_PUBLIC_SITE_URL` before building each environment. Next.js embeds it at build time, and PayHere uses that origin for return and notification URLs. Configure the Cloudinary API credentials in server-only environment variables. Set `RESEND_API_KEY`, a verified `RESEND_FROM_EMAIL`, and the agency `CONTACT_EMAIL` before enabling `ENABLE_INQUIRY_EMAIL=true`. Configure the WhatsApp business number in international format if that channel is available.
 
-Use Vercel's Next.js framework preset and a GitHub-connected repository. Apply checks with production-equivalent environment variables before release. Review the project brief for pending feature and provider verification. This repository has no verified public deployment yet.
+Use Vercel's Next.js framework preset and a GitHub-connected repository. Apply checks with production-equivalent environment variables before release. Review the project brief for pending feature and provider verification. The public portfolio demo runs in read-only mode.
 
 ### Release verification
 

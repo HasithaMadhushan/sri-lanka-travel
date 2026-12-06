@@ -5,7 +5,7 @@ import { z } from "zod";
 import { InquiryStatus } from "@/generated/prisma/enums";
 import { requireStaff } from "@/lib/auth";
 import { database } from "@/lib/db";
-import { scheduleInquiryEmails } from "@/lib/inquiry-email";
+import { deliverInquiryEmail } from "@/lib/inquiry-email";
 
 const identifier = z.string().min(1).max(80);
 
@@ -48,6 +48,6 @@ export async function retryDelivery(form: FormData) {
     ] },
     select: { id: true },
   });
-  if (delivery) scheduleInquiryEmails([delivery.id]);
+  if (delivery) await deliverInquiryEmail(delivery.id);
   revalidatePath(`/admin/inquiries/${id}`);
 }
