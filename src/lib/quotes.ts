@@ -32,15 +32,15 @@ export function canViewQuote(quote: {
   return !quote.revokedAt && quote.expiresAt > new Date() && quote.inquiry.status !== "CANCELLED";
 }
 
-export function quoteAmount(currency: string, amount: { toString(): string }) {
-  return new Intl.NumberFormat("en", {
+export function quoteAmount(currency: string, amount: { toString(): string }, locale = "en") {
+  return new Intl.NumberFormat(locale, {
     style: "currency", currency, currencyDisplay: "code", minimumFractionDigits: 2, maximumFractionDigits: 2,
   })
     .format(Number(amount.toString()));
 }
 
-export function quoteDate(value: Date) {
-  return new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Asia/Colombo" }).format(value);
+export function quoteDate(value: Date, locale = "en-GB") {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Asia/Colombo" }).format(value);
 }
 
 export async function lockQuoteInquiry(tx: Prisma.TransactionClient, inquiryId: string) {

@@ -6,10 +6,15 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   images: { remotePatterns: process.env.CLOUDINARY_CLOUD_NAME ? [{ protocol: "https", hostname: "res.cloudinary.com", pathname: `/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/**` }] : [] },
   async headers() {
-    return stagingEnabled() ? [{
+    const headers = [{
+      source: "/quotes/:path*",
+      headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+    }];
+    if (stagingEnabled()) headers.push({
       source: "/:path*",
       headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
-    }] : [];
+    });
+    return headers;
   },
   turbopack: {
     rules: {

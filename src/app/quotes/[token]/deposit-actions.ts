@@ -4,6 +4,7 @@ import { z } from "zod";
 import { database } from "@/lib/db";
 import { blockingDepositStatuses, checkoutCurrencies, payHereChecksum, payHereConfig } from "@/lib/payhere";
 import { canViewQuote, lockQuoteInquiry, verifyQuoteToken } from "@/lib/quotes";
+import type { DepositError } from "@/lib/quote-copy";
 
 const field = (max: number) => z.string().trim().min(1).max(max);
 const billing = z.object({
@@ -13,35 +14,35 @@ const billing = z.object({
 });
 
 export type DepositState = {
-  error?: string;
+  error?: DepositError;
   checkout?: { endpoint: string; fields: Record<string, string> };
 };
 
 export async function startDeposit(token: string, _previous: DepositState, form: FormData): Promise<DepositState> {
   const config = payHereConfig();
-  if (!config || token.length > 100) return { error: "Online deposits are unavailable for this quote." };
+  if (!config || token.length > 100) return { error: "unavailable" };
   const quoteId = verifyQuoteToken(token);
-  if (!quoteId) return { error: "This quote is unavailable." };
+  if (!quoteId) return { error: "quoteUnavailable" };
   const contacts = billing.safeParse(Object.fromEntries(form));
-  if (!contacts.success) return { error: "Check the billing details and try again." };
+  if (!contacts.success) return { error: "invalidBilling" };
 
   const db = database();
   const relation = await db.inquiryQuote.findUnique({ where: { id: quoteId }, select: { inquiryId: true } });
-  if (!relation) return { error: "This quote is unavailable." };
-  const result = await db.$transaction(async (tx) => {
+  if (!relation) return { error: "quoteUnavailable" };
+  return db.$transaction<DepositState>(async (tx) => {
     await lockQuoteInquiry(tx, relation.inquiryId);
     const quote = await tx.inquiryQuote.findUnique({
       where: { id: quoteId }, include: { inquiry: { select: { status: true, reference: true } } },
     });
     if (!quote || !canViewQuote(quote) || !quote.acceptedAt || quote.inquiry.status === "CONFIRMED"
         || !quote.deposit.gt(0) || !checkoutCurrencies.some((currency) => currency === quote.currency)) {
-      return { error: "Online deposits are unavailable for this quote." };
+      return { error: "unavailable" };
     }
     const outstanding = await tx.quoteDeposit.findFirst({
       where: { quote: { inquiryId: relation.inquiryId }, status: { in: [...blockingDepositStatuses] } },
       select: { id: true },
     });
-    if (outstanding) return { error: "A deposit already exists for this inquiry. Refresh to check its status." };
+    if (outstanding) return { error: "outstanding" };
 
     const attempt = await tx.quoteDeposit.create({
       data: { quoteId, mode: config.mode, currency: quote.currency, amount: quote.deposit },
@@ -64,5 +65,4 @@ export async function startDeposit(token: string, _previous: DepositState, form:
       },
     } };
   });
-  return result;
 }
