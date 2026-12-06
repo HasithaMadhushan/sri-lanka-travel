@@ -1,6 +1,8 @@
 import type { InquiryQuote, InquiryStatus, QuoteDeposit } from "@/generated/prisma/client";
 import { sriLankanDate } from "@/lib/inquiry-schema";
+import { unresolvedDepositStatuses } from "@/lib/payhere";
 import { canViewQuote, quoteAmount, quoteDate, quotePath } from "@/lib/quotes";
+import { releaseDeposit } from "../deposit-actions";
 import { issueQuote, withdrawQuote } from "../quote-actions";
 
 const feedback: Record<string, string> = {
@@ -9,6 +11,9 @@ const feedback: Record<string, string> = {
   accepted: "Withdraw the accepted quote before issuing a replacement.",
   invalid: "Enter a quote total above zero, a deposit no greater than the total, and an expiry date of today or later.",
   unavailable: "This inquiry or quote is no longer available for that action.",
+  "deposit-released": "Checkout released. The traveler can start another checkout if the quote is still valid.",
+  "deposit-invalid": "Confirm the PayHere check and enter a reason before releasing the checkout.",
+  "deposit-unavailable": "This checkout has changed and cannot be released.",
 };
 
 export function QuotePanel({ inquiryId, status, quotes, result }: {
@@ -22,7 +27,7 @@ export function QuotePanel({ inquiryId, status, quotes, result }: {
   return <section>
     <h2>Travel quotes</h2>
     {result && Object.hasOwn(feedback, result) && (
-      <p role={result === "issued" || result === "withdrawn" ? "status" : "alert"}>{feedback[result]}</p>
+      <p role={["issued", "withdrawn", "deposit-released"].includes(result) ? "status" : "alert"}>{feedback[result]}</p>
     )}
     {quotes.length > 0 && <ul className="divide-y divide-[var(--line)]">
       {quotes.map((quote) => {
@@ -39,6 +44,18 @@ export function QuotePanel({ inquiryId, status, quotes, result }: {
                 {deposit.mode === "SANDBOX" && " · test"}
                 {" · Order "}{deposit.id}
                 {deposit.providerPaymentIds.length > 0 && ` · PayHere ${deposit.providerPaymentIds.join(", ")}`}
+                {unresolvedDepositStatuses.some((entry) => entry === deposit.status) && <details className="my-2">
+                  <summary>Release checkout</summary>
+                  <form action={releaseDeposit.bind(null, inquiryId, deposit.id)} className="admin-editor mt-3">
+                    <label className="admin-check">
+                      <input type="checkbox" name="verified" value="yes" required />
+                      I checked PayHere and confirmed this order has no completed or pending charge.
+                    </label>
+                    <label>Reason<textarea name="reason" rows={2} maxLength={300} required /></label>
+                    <p>Releasing this checkout allows another attempt. It does not cancel a PayHere payment.</p>
+                    <button className="button-solid">Release checkout</button>
+                  </form>
+                </details>}
               </li>
             ))}
           </ul>}

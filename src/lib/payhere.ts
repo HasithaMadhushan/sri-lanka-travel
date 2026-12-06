@@ -3,8 +3,9 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { demoEnabled, previewEnabled } from "@/lib/preview";
 
 export const checkoutCurrencies = ["LKR", "USD"] as const;
-export const blockingDepositStatuses = ["STARTED", "PENDING", "PAID", "CHARGEDBACK", "REVIEW"] as const;
-export const settledDepositStatuses = ["PAID", "CHARGEDBACK", "REVIEW"] as const;
+export const unresolvedDepositStatuses = ["STARTED", "PENDING"] as const;
+export const depositReviewStatuses = ["REVIEW", "CHARGEDBACK"] as const;
+export const blockingDepositStatuses = [...unresolvedDepositStatuses, "PAID", ...depositReviewStatuses] as const;
 
 export function payHereConfig() {
   const mode = process.env.PAYHERE_MODE;

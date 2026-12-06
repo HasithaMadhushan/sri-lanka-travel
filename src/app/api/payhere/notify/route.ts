@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { database } from "@/lib/db";
-import { checkoutCurrencies, payHereChecksum, payHereConfig, settledDepositStatuses, verifyPayHereChecksum } from "@/lib/payhere";
+import { blockingDepositStatuses, checkoutCurrencies, payHereChecksum, payHereConfig, verifyPayHereChecksum } from "@/lib/payhere";
 import { canViewQuote, lockQuoteInquiry } from "@/lib/quotes";
 
 const notification = z.object({
@@ -74,11 +74,11 @@ export async function POST(request: Request) {
         const otherDeposit = await tx.quoteDeposit.findFirst({
           where: {
             id: { not: attempt.id }, quote: { inquiryId: attempt.quote.inquiryId },
-            status: { in: [...settledDepositStatuses] },
+            status: { in: [...blockingDepositStatuses] },
           },
           select: { id: true },
         });
-        status = receipts.length > 1 || otherDeposit || !canViewQuote(attempt.quote) ? "REVIEW" : "PAID";
+        status = status === "RELEASED" || receipts.length > 1 || otherDeposit || !canViewQuote(attempt.quote) ? "REVIEW" : "PAID";
       }
     } else if (status === "STARTED" || status === "PENDING") {
       status = payload.status_code === "0" ? "PENDING" : payload.status_code === "-1" ? "CANCELLED" : "FAILED";

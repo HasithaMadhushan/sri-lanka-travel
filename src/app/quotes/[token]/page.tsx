@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { database } from "@/lib/db";
-import { blockingDepositStatuses, checkoutCurrencies, payHereConfig } from "@/lib/payhere";
+import { blockingDepositStatuses, checkoutCurrencies, depositReviewStatuses, payHereConfig } from "@/lib/payhere";
 import { demoEnabled } from "@/lib/preview";
 import { canViewQuote, quoteAmount, quoteDate, verifyQuoteToken } from "@/lib/quotes";
 import { getSite } from "@/lib/site";
@@ -33,11 +33,13 @@ export default async function PrivateQuotePage({ params }: { params: Promise<{ t
   const site = await getSite();
   const confirmed = quote.inquiry.status === "CONFIRMED";
   const config = payHereConfig();
-  const deposit = quote.acceptedAt ? await database().quoteDeposit.findFirst({
+  const deposits = quote.acceptedAt ? await database().quoteDeposit.findMany({
     where: { quote: { inquiryId: quote.inquiryId }, status: { in: [...blockingDepositStatuses] } },
     select: { quoteId: true, status: true, mode: true },
     orderBy: { createdAt: "desc" },
-  }) : null;
+  }) : [];
+  const review = deposits.find(({ status }) => depositReviewStatuses.some((entry) => entry === status));
+  const deposit = review ?? deposits.find(({ status }) => status === "PAID") ?? deposits[0];
   const canStartDeposit = !confirmed && !!quote.acceptedAt && !deposit && quote.deposit.gt(0)
     && config && checkoutCurrencies.some((currency) => currency === quote.currency);
 
@@ -58,12 +60,13 @@ export default async function PrivateQuotePage({ params }: { params: Promise<{ t
           <button className="button-solid">Accept quote</button>
         </form>}
       {deposit && <p role="status">
-        {deposit.quoteId !== quote.id || deposit.status === "REVIEW" || deposit.status === "CHARGEDBACK"
+        {deposit.quoteId !== quote.id || review
           ? "The agency needs to review the deposit for this inquiry."
           : deposit.status === "PAID"
             ? deposit.mode === "SANDBOX" ? "Test deposit received." : "Deposit received."
-            : "Checkout is awaiting payment confirmation. Refresh this page to check again."}
+            : "Checkout is awaiting payment confirmation. Refresh to check again, or contact the agency if you closed the payment page."}
       </p>}
+      {canStartDeposit && quote.deposits.length > 0 && <p>The previous checkout ended. You can start a new one below.</p>}
       {canStartDeposit && <DepositForm token={token} sandbox={config.mode === "SANDBOX"} />}
     </div>
   </main>;

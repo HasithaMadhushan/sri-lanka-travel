@@ -42,6 +42,7 @@ enum DepositStatus {
   CANCELLED
   CHARGEDBACK
   REVIEW
+  RELEASED
 }
 
 enum PayHereMode {
