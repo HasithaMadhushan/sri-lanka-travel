@@ -76,6 +76,10 @@ Set `STAGING_MODE=true` for the staging build and server and use a separate data
 
 Use test-only email recipients and PayHere sandbox credentials. Keep any staging access control in place for human-facing pages and verify that PayHere can reach `/api/payhere/notify`. Check the indexing header and empty sitemap after deployment, then run the enquiry, quote and deposit flow before building production with staging mode off.
 
+Run `npm run check:staging -- https://staging.example.com` from the checkout after deployment. The checker verifies the public pages and canonical origin, the empty staging sitemap, the anonymous dashboard redirect, and the unauthenticated callback. If staging uses HTTP Basic authentication, provide `STAGING_CHECK_BASIC_AUTH` as a local environment secret containing the staging username and password separated by a colon. The callback check always runs without that credential. For other access controls, run with `--callback-only` and verify the pages through a signed-in browser. A passing callback check confirms the app rejects an empty form before any payment processing. The real sandbox payment and email delivery still require a separate test.
+
+For Hostinger staging, create a separate **Web App** with a temporary domain, import this private repository, and select the staging branch, Next.js preset, npm, and Node.js 24. Set the staging origin and isolated provider variables before building. Apply the database migrations from a trusted checkout connected to the staging database before sending traffic to the application. See [Hostinger's Node.js deployment guide](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/).
+
 ## Portfolio deployment
 
 Set `PORTFOLIO_DEMO=true` to display a non-commercial demo from the checked-in sample catalog without a hosted database. This mode blocks inquiry submissions and dashboard access, hides WhatsApp, and disallows search indexing. Keep this mode enabled on Hobby. The sample catalog can be refreshed from a seeded local database with `npx tsx scripts/export-demo-catalog.ts`.

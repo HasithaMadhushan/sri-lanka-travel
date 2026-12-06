@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "admin:create": "tsx scripts/provision-admin.ts",
+    "check:staging": "tsx scripts/check-staging.ts",
     "postinstall": "prisma generate",
     "test": "tsx --conditions=react-server --env-file-if-exists=.env --test scripts/*.test.ts"
   },
