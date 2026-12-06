@@ -3,6 +3,33 @@ import { createHash, randomUUID } from "node:crypto";
 import test from "node:test";
 import { POST } from "../src/app/api/payhere/notify/route";
 import { database } from "../src/lib/db";
+import { payHereConfig } from "../src/lib/payhere";
+
+test("staging allows sandbox deposits with approved content and blocks live checkout", (context) => {
+  const env = {
+    STAGING_MODE: "true",
+    PORTFOLIO_DEMO: "false",
+    PREVIEW_CONTENT: "false",
+    VERCEL_ENV: "",
+    PAYHERE_MODE: "sandbox",
+    PAYHERE_MERCHANT_ID: "990001",
+    PAYHERE_MERCHANT_SECRET: "staging-test",
+    NEXT_PUBLIC_SITE_URL: "https://staging.example.test",
+  };
+  const previous = Object.keys(env).map((key) => [key, process.env[key]] as const);
+  context.after(() => {
+    for (const [key, value] of previous) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  Object.assign(process.env, env);
+  assert.equal(payHereConfig()?.mode, "SANDBOX");
+  process.env.PAYHERE_MODE = "live";
+  assert.equal(payHereConfig(), null);
+  process.env.STAGING_MODE = "false";
+  assert.equal(payHereConfig()?.mode, "LIVE");
+});
 
 test("released deposit callbacks are checked and sent to review without confirming the booking", async () => {
   assert.equal(process.env.PREVIEW_CONTENT, "true", "Use a preview database.");

@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
-import { demoEnabled, previewEnabled } from "@/lib/preview";
+import { demoEnabled, previewEnabled, stagingEnabled } from "@/lib/preview";
 
 export const checkoutCurrencies = ["LKR", "USD"] as const;
 export const unresolvedDepositStatuses = ["STARTED", "PENDING"] as const;
@@ -10,7 +10,7 @@ export const blockingDepositStatuses = [...unresolvedDepositStatuses, "PAID", ..
 export function payHereConfig() {
   const mode = process.env.PAYHERE_MODE;
   if (demoEnabled() || (mode !== "sandbox" && mode !== "live")) return null;
-  if (mode === "live" && (previewEnabled() || process.env.VERCEL_ENV === "preview")) return null;
+  if (mode === "live" && (stagingEnabled() || previewEnabled() || process.env.VERCEL_ENV === "preview")) return null;
   const merchantId = process.env.PAYHERE_MERCHANT_ID?.trim();
   const secret = process.env.PAYHERE_MERCHANT_SECRET?.trim();
   const siteUrl = URL.parse(process.env.NEXT_PUBLIC_SITE_URL ?? "");

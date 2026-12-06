@@ -66,6 +66,12 @@ Use Vercel's Next.js framework preset and a GitHub-connected repository. Apply c
 3. Verify the public homepage and catalog, domain and canonical URLs, sitemap, and role-protected admin sign-in on the deployed URL.
 4. Submit a controlled test inquiry and verify its database record and both Resend delivery results. Upload a licensed test image through the dashboard and verify it renders. Confirm the WhatsApp link opens the configured destination if enabled.
 
+### Commercial staging
+
+Set `STAGING_MODE=true` for the staging build and server and use a separate database and HTTPS origin. Staging adds a `noindex` response header, publishes an empty sitemap, and disables live PayHere checkout. Set `PORTFOLIO_DEMO=false` to exercise enquiries and admin access. Leave `PREVIEW_CONTENT` off to review approved content only, or enable it on an isolated preview database to exercise the sample catalog.
+
+Use test-only email recipients and PayHere sandbox credentials. Keep any staging access control in place for human-facing pages and verify that PayHere can reach `/api/payhere/notify`. Check the indexing header and empty sitemap after deployment, then run the enquiry, quote and deposit flow before building production with staging mode off.
+
 ## Portfolio deployment
 
 Set `PORTFOLIO_DEMO=true` to display a non-commercial demo from the checked-in sample catalog without a hosted database. This mode blocks inquiry submissions and dashboard access, hides WhatsApp, and disallows search indexing. Keep this mode enabled on Hobby. The sample catalog can be refreshed from a seeded local database with `npx tsx scripts/export-demo-catalog.ts`.
