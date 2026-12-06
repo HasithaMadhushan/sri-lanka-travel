@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { database } from "@/lib/db";
-import { saveGuide } from "../actions";
+import { guideLanguageNames, guidePath, guideTranslationLanguages } from "@/lib/guide-languages";
+import { saveGuide, saveGuideTranslation } from "../actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ result?: string }> };
 const feedback: Record<string, string> = {
@@ -10,6 +11,8 @@ const feedback: Record<string, string> = {
   invalid: "Check the required fields. Use lowercase letters, numbers and hyphens for the slug.",
   duplicate: "That guide URL is already in use.",
   unavailable: "The guide or a selected item changed while you were saving. Check the current values and try again.",
+  "translation-saved": "Translation saved.",
+  "translation-invalid": "Enter the translated title, summary and article body.",
 };
 
 export default async function GuideEditor({ params, searchParams }: Props) {
@@ -17,7 +20,7 @@ export default async function GuideEditor({ params, searchParams }: Props) {
   const [{ id }, { result }] = await Promise.all([params, searchParams]);
   const db = database();
   const [guide, media, destinations] = await Promise.all([
-    id === "new" ? null : db.guide.findUnique({ where: { id } }),
+    id === "new" ? null : db.guide.findUnique({ where: { id }, include: { translations: true } }),
     db.media.findMany({ orderBy: { alt: "asc" }, select: { id: true, alt: true } }),
     db.destination.findMany({ orderBy: { title: "asc" }, select: { id: true, title: true, published: true, archivedAt: true, sample: true } }),
   ]);
@@ -26,7 +29,7 @@ export default async function GuideEditor({ params, searchParams }: Props) {
   return <main className="admin-content">
     <Link className="text-link" href="/admin/guides">Back to travel guides</Link>
     <h1>{guide?.title ?? "Create travel guide"}</h1>
-    {result && Object.hasOwn(feedback, result) && <p role={result === "saved" ? "status" : "alert"}>{feedback[result]}</p>}
+    {result && Object.hasOwn(feedback, result) && <p role={result.endsWith("saved") ? "status" : "alert"}>{feedback[result]}</p>}
     {guide?.published && <Link className="text-link" href={`/guides/${guide.slug}`}>View published guide</Link>}
     <form action={saveGuide.bind(null, id)} className="admin-editor">
       <section>
@@ -55,5 +58,25 @@ export default async function GuideEditor({ params, searchParams }: Props) {
       </section>
       <button className="button-solid">Save guide</button>
     </form>
+    {guide && <section id="translations">
+      <h2>Guide translations</h2>
+      <p>Translations are public when both the original guide and the translation are published. The cover and author are shared with the original guide.</p>
+      {guideTranslationLanguages.map((language) => {
+        const translation = guide.translations.find((entry) => entry.language === language);
+        return <details key={language}>
+          <summary>{guideLanguageNames[language]}</summary>
+          {guide.published && translation?.published && <Link className="text-link" href={guidePath(guide.slug, language)}>View published translation</Link>}
+          <form aria-label={guideLanguageNames[language]} action={saveGuideTranslation.bind(null, guide.id, language)} className="admin-editor">
+            <section>
+              <label>Title<input name="title" lang={language} required maxLength={140} defaultValue={translation?.title} /></label>
+              <label>Summary<textarea name="summary" lang={language} required rows={3} maxLength={350} defaultValue={translation?.summary} /></label>
+              <label>Article body<textarea name="body" lang={language} required rows={12} maxLength={20000} defaultValue={translation?.body} /></label>
+              <label className="admin-check"><input type="checkbox" name="published" defaultChecked={translation?.published} /> Published</label>
+            </section>
+            <button className="button-solid">Save translation</button>
+          </form>
+        </details>;
+      })}
+    </section>}
   </main>;
 }

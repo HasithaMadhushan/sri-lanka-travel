@@ -132,9 +132,24 @@ model Guide {
   cover       Media? @relation(fields: [coverId], references: [id], onDelete: SetNull)
   destinationId String?
   destination Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  translations GuideTranslation[]
 
   @@index([published, publishedAt])
   @@index([destinationId])
+}
+
+model GuideTranslation {
+  guideId     String
+  language    String
+  title       String
+  summary     String
+  body        String
+  published   Boolean  @default(false)
+  publishedAt DateTime?
+  updatedAt   DateTime @updatedAt
+  guide       Guide @relation(fields: [guideId], references: [id], onDelete: Cascade)
+
+  @@id([guideId, language])
 }
 
 model DestinationImage {

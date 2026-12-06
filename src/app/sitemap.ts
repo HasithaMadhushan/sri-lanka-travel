@@ -2,6 +2,7 @@ import { publicIndexingEnabled } from "@/lib/preview";
 import type { MetadataRoute } from "next";
 import { getCatalog } from "@/lib/catalog";
 import { getGuides } from "@/lib/guides";
+import { guidePath, isGuideTranslationLanguage } from "@/lib/guide-languages";
 import { getSiteSeo } from "@/lib/site-seo";
 import { getSite } from "@/lib/site";
 
@@ -17,7 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...(new URL(homepage).origin === new URL(base).origin ? [{ url: homepage }] : []),
     ...paths.map((path) => ({ url: new URL(path, base).href })),
-    ...guides.map(({ slug, updatedAt }) => ({ url: new URL(`/guides/${slug}`, base).href, lastModified: updatedAt })),
+    ...guides.flatMap(({ slug, updatedAt, translations }) => [
+      { url: new URL(guidePath(slug), base).href, lastModified: updatedAt },
+      ...translations.flatMap(({ language, updatedAt }) => isGuideTranslationLanguage(language)
+        ? [{ url: new URL(guidePath(slug, language), base).href, lastModified: updatedAt }]
+        : []),
+    ]),
     ...Object.entries(catalog).flatMap(([collection, entries]) => entries.filter(({ sample }) => !sample)
       .map(({ slug, updatedAt }) => ({ url: new URL(`/${collection}/${slug}`, base).href, lastModified: updatedAt }))),
   ];

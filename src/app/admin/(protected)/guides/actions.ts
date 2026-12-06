@@ -7,6 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { requireStaff } from "@/lib/auth";
 import { database } from "@/lib/db";
 import { publicContentTag } from "@/lib/public-cache";
+import { guideTranslationLanguages } from "@/lib/guide-languages";
 
 const id = z.string().regex(/^[a-z0-9-]{1,80}$/);
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -67,4 +68,40 @@ export async function saveGuide(entryId: string, form: FormData) {
   revalidatePath("/", "layout");
   revalidatePath("/sitemap.xml");
   redirect(`/admin/guides/${savedId}?result=saved`);
+}
+
+export async function saveGuideTranslation(guideId: string, language: string, form: FormData) {
+  const actor = await requireStaff(true);
+  if (!id.safeParse(guideId).success || !z.enum(guideTranslationLanguages).safeParse(language).success) notFound();
+  const path = `/admin/guides/${guideId}`;
+  const parsed = schema.pick({ title: true, summary: true, body: true, published: true }).safeParse({
+    title: form.get("title"), summary: form.get("summary"), body: form.get("body"), published: form.has("published"),
+  });
+  if (!parsed.success) redirect(`${path}?result=translation-invalid#translations`);
+  const values = parsed.data;
+  try {
+    await database().$transaction(async (tx) => {
+      const key = { guideId, language };
+      await tx.guideTranslation.upsert({
+        where: { guideId_language: key },
+        create: { ...key, ...values },
+        update: values,
+      });
+      if (values.published) {
+        await tx.guideTranslation.updateMany({ where: { ...key, publishedAt: null }, data: { publishedAt: new Date() } });
+      }
+      await tx.activityLog.create({
+        data: { actorId: actor.id, entity: "guides", entityId: guideId, action: `Saved travel guide translation (${language})` },
+      });
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2003"].includes(error.code)) {
+      redirect(`${path}?result=unavailable#translations`);
+    }
+    throw error;
+  }
+  updateTag(publicContentTag);
+  revalidatePath("/", "layout");
+  revalidatePath("/sitemap.xml");
+  redirect(`${path}?result=translation-saved#translations`);
 }
