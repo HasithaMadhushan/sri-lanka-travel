@@ -9,14 +9,19 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     searchParams, getSite(), database().media.findMany({ orderBy: { createdAt: "desc" }, select: { id: true, alt: true, url: true } }),
   ]);
   const activeImage = media.find(({ url }) => url === site.heroImage?.url);
+  const activeMark = media.find(({ url }) => url === site.brandMark?.url);
   return <main className="admin-content">
     <h1>Website content</h1>
     {result === "saved" && <p role="status">Website settings published.</p>}
-    {result === "invalid" && <p role="alert">Check the required fields, contact details and social links.</p>}
+    {result === "invalid" && <p role="alert">Check the required fields, selected images, contact details and social links.</p>}
     <form className="admin-editor" action={saveWebsite}>
       <section>
         <h2>Brand and homepage</h2>
         <label>Brand name<input name="brand" required maxLength={80} defaultValue={site.brand} /></label>
+        <label>Brand mark<select name="brandMark" defaultValue={activeMark?.id || ""}>
+          <option value="">Default compass</option>
+          {media.map(({ id, alt }) => <option key={id} value={id}>{alt}</option>)}
+        </select></label>
         <label>Hero headline<input name="heroTitle" required maxLength={120} defaultValue={site.heroTitle} /></label>
         <label>Hero text<textarea name="heroCopy" required maxLength={320} defaultValue={site.heroCopy} /></label>
         <label>Hero image<select name="heroImage" defaultValue={activeImage?.id || ""}>

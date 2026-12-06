@@ -21,7 +21,10 @@ h3{font-size:1.65rem}
 .header-inner{justify-content:space-between;min-height:78px}
 .travel-header nav{gap:clamp(.55rem,1.5vw,1.5rem);font-size:.88rem;font-weight:600}
 .travel-header nav a[aria-current=page]{text-decoration:underline;text-underline-offset:.45em}
-.brand{gap:.55rem;font-family:var(--serif);font-size:1.5rem;line-height:1;white-space:nowrap}
+.brand{gap:.55rem;font-family:var(--serif);font-size:1.5rem;line-height:1;min-width:0}
+.brand>span,.footer-bottom>span{overflow-wrap:anywhere}
+.brand>svg,.brand-mark,.mobile-toggle{flex-shrink:0}
+.brand-mark{width:28px;height:28px;object-fit:contain}
 .header-cta,.button-solid,.button-gold,.button-outline{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.8rem 1.15rem;min-height:46px;font-weight:650;line-height:1.2;text-align:center}
 .header-cta,.button-solid{color:white;background:var(--forest);border:1px solid var(--forest)}
 .transparent .header-cta,.button-gold{color:var(--dark);background:var(--gold);border:1px solid var(--gold)}

@@ -10,6 +10,7 @@ import { database } from "@/lib/db";
 const media = z.object({ url: z.string(), alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive() });
 export const websiteSettings = z.object({
   brand: z.string().default("Serendib Trails"),
+  brandMark: media.optional(),
   heroTitle: z.string().default("Sri Lanka, at your own pace."),
   heroCopy: z.string().default("From ancient kingdoms to tea country and the Indian Ocean. Find the places you want to linger, then make the journey yours."),
   heroImage: media.optional(),

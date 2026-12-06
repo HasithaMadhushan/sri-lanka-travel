@@ -25,6 +25,8 @@ Provision an admin using `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` suppli
 
 ## Editing the website
 
+In **Website content**, set the brand name and select a brand mark from the media library. The mark sits alongside the brand name in the public header and footer. Public page titles use the brand name by default. Homepage SEO overrides are editable under **SEO management**.
+
 Administrators can create, edit, publish, unpublish, archive, and restore destinations, tours, and experiences. Archive keeps entries available in historical inquiry records. Edit each entry's SEO and social sharing metadata in its editor. Use **SEO management** for the homepage title, description, canonical URL and sharing metadata. Gallery and route items can be reordered before saving. Tour itinerary rows use the format `Title | Description`.
 
 Use **Travel guides** to write articles with an author byline, optional cover image, and optional destination. Separate paragraphs with blank lines and use `## Heading` on its own block for section headings. The URL becomes fixed on first publication. Publishing adds the guide to the public list and production sitemap. Clearing **Published** removes it from public view while keeping the draft.

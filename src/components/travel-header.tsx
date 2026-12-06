@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Compass, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { BrandMark } from "@/components/brand-mark";
+import type { TravelMedia } from "@/components/travel-media";
 
 export const publicLinks = [
   ["Home", "/"], ["About", "/about"], ["Destinations", "/destinations"],
   ["Tours", "/tours"], ["Experiences", "/experiences"], ["Gallery", "/gallery"], ["Contact", "/contact"],
 ] as const;
 
-export function TravelHeader({ brand }: { brand: string }) {
+export function TravelHeader({ brand, brandMark }: { brand: string; brandMark?: TravelMedia }) {
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [openPath, setOpenPath] = useState("");
@@ -25,7 +27,7 @@ export function TravelHeader({ brand }: { brand: string }) {
   return (
     <header className={`travel-header ${path === "/" && !scrolled && !open ? "transparent" : ""}`}>
       <div className="shell header-inner">
-        <Link href="/" className="brand" onClick={() => setOpenPath("")}><Compass size={27} aria-hidden />{brand}</Link>
+        <Link href="/" className="brand" onClick={() => setOpenPath("")}><BrandMark media={brandMark} /><span>{brand}</span></Link>
         <button type="button" className="mobile-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="travel-navigation" onClick={() => setOpenPath(open ? "" : path)}>
           {open ? <X aria-hidden /> : <Menu aria-hidden />}
         </button>

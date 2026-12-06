@@ -43,14 +43,22 @@ export async function saveWebsite(form: FormData) {
 
   const db = database();
   const existing = await getSite();
-  const imageId = read("heroImage");
-  const selected = imageId ? await db.media.findUnique({
-    where: { id: imageId }, select: { url: true, width: true, height: true, alt: true },
-  }) : null;
-  if (imageId && !selected) redirect(`${target}?result=invalid`);
-
-  const heroImage = selected || (form.get("keepHero") === "yes" ? existing.heroImage : undefined);
-  const value = { ...parsed.data, heroImage };
+  const heroId = read("heroImage");
+  const brandMarkId = read("brandMark");
+  const ids = [heroId, brandMarkId].filter(Boolean);
+  const images = ids.length ? await db.media.findMany({
+    where: { id: { in: ids } }, select: { id: true, url: true, width: true, height: true, alt: true },
+  }) : [];
+  const selected = (id: string) => {
+    if (!id) return undefined;
+    const image = images.find((entry) => entry.id === id);
+    if (!image) redirect(`${target}?result=invalid`);
+    const { url, width, height, alt } = image;
+    return { url, width, height, alt };
+  };
+  const heroImage = selected(heroId) ?? (form.get("keepHero") === "yes" ? existing.heroImage : undefined);
+  const brandMark = selected(brandMarkId);
+  const value = { ...parsed.data, heroImage, brandMark };
   await db.$transaction([
     db.siteSetting.upsert({ where: { key: "website" }, create: { key: "website", value }, update: { value } }),
     db.activityLog.create({ data: { actorId: user.id, entity: "SiteSetting", entityId: "website", action: "Updated website content and contact details" } }),
