@@ -1,6 +1,6 @@
 import "server-only";
 import { after } from "next/server";
-import { Resend } from "resend";
+import { createTransport } from "nodemailer-smtp";
 import { database } from "@/lib/db";
 import { inquiryCopy, inquiryLanguage } from "@/lib/inquiry-copy";
 
@@ -18,24 +18,37 @@ export async function deliverInquiryEmail(id: string) {
   const { inquiry } = delivery;
   const agency = delivery.kind === "AGENCY";
   const copy = inquiryCopy[inquiryLanguage(inquiry.language)];
-  const from = process.env.RESEND_FROM_EMAIL;
+  const user = process.env.HOSTINGER_EMAIL_USER;
+  const pass = process.env.HOSTINGER_EMAIL_PASSWORD;
+  const port = Number(process.env.HOSTINGER_EMAIL_PORT || "465");
   const to = agency ? process.env.CONTACT_EMAIL : inquiry.email;
-  const apiKey = process.env.RESEND_API_KEY;
   let result: { status: "SENT" | "FAILED"; providerId?: string; errorCode?: string };
   try {
-    if (!from || !to || !apiKey) {
+    if (!user || !pass || !to || (port !== 465 && port !== 587)) {
       result = { status: "FAILED", errorCode: "missing_configuration" };
     } else {
-      const response = await new Resend(apiKey).emails.send({
-        from, to,
+      const smtp = createTransport({
+        host: "smtp.hostinger.com",
+        port,
+        secure: port === 465,
+        requireTLS: port === 587,
+        auth: { user, pass },
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 20_000,
+      });
+      const response = await smtp.sendMail({
+        from: { name: "Sri Lanka Travel", address: user },
+        to: { name: "", address: to },
+        messageId: `<inquiry-${id}@${user.split("@").at(-1)}>`,
         subject: agency ? `New Sri Lanka inquiry ${inquiry.reference}` : `${copy.emailSubject} ${inquiry.reference}`,
         text: agency
           ? `A new inquiry (${inquiry.reference}) is ready for review. Sign in to the dashboard to see the traveler's details.`
           : `${copy.emailIntro} ${inquiry.reference}. ${copy.emailFollowUp}`,
-      }, { idempotencyKey: `travel/inquiry/${id}` });
-      result = response.data
-        ? { status: "SENT", providerId: response.data.id }
-        : { status: "FAILED", errorCode: response.error?.name || "delivery_failed" };
+      });
+      result = response.accepted.length
+        ? { status: "SENT", providerId: response.messageId }
+        : { status: "FAILED", errorCode: "delivery_failed" };
     }
   } catch {
     result = { status: "FAILED", errorCode: "provider_unavailable" };
