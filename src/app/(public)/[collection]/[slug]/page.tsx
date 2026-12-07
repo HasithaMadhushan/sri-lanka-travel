@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { z } from "zod";
 import { CatalogCard } from "@/components/catalog-card";
 import { StructuredData } from "@/components/structured-data";
 import { Lightbox } from "@/components/lightbox";
 import { RouteMap, type MapStop } from "@/components/route-map";
 import { TravelImage } from "@/components/travel-media";
 import { collections, getCatalog, isCollection } from "@/lib/catalog";
+import { catalogSeoSchema } from "@/lib/catalog-seo";
 import { sampleMapCoordinates } from "@/lib/sample-map-coordinates";
 
 type Props = { params: Promise<{ collection: string; slug: string }> };
@@ -21,18 +21,9 @@ async function getEntry(params: Props["params"]) {
   return { collection, entry, catalog };
 }
 
-const seoSchema = z.object({
-  title: z.string().optional(),
-  description: z.string().optional(),
-  canonical: z.url().optional(),
-  image: z.string().optional(),
-  socialTitle: z.string().optional(),
-  socialDescription: z.string().optional(),
-});
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { collection, entry } = await getEntry(params);
-  const seo = seoSchema.safeParse(entry.seo).data;
+  const seo = catalogSeoSchema.safeParse(entry.seo).data;
   const title = seo?.title || `${entry.title} | Sri Lanka ${collections[collection].singular}`;
   const description = seo?.description || entry.summary;
   const image = seo?.image || entry.cover?.url;

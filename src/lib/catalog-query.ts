@@ -37,3 +37,16 @@ export async function queryCatalog(preview: boolean) {
     experiences: experiences.map((entry) => ({ ...entry, updatedAt: entry.updatedAt.toISOString() })),
   };
 }
+
+export async function queryIndexableCatalog() {
+  const db = database();
+  const where = publicContent(false);
+  const select = { slug: true, updatedAt: true, seo: true } as const;
+  const orderBy = { slug: "asc" } as const;
+  const [destinations, tours, experiences] = await Promise.all([
+    db.destination.findMany({ where, select, orderBy }),
+    db.tour.findMany({ where, select, orderBy }),
+    db.experience.findMany({ where, select, orderBy }),
+  ]);
+  return { destinations, tours, experiences };
+}
