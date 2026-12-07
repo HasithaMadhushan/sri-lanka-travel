@@ -84,6 +84,8 @@ Run `npm run check:staging -- https://staging.example.com` from the checkout aft
 
 For Hostinger staging, create a separate **Web App** with a temporary domain, import this private repository, and select the staging branch, Next.js preset, npm, and Node.js 24. Use the `build:hostinger` package script if the Hostinger builder fails in Turbopack. Set the staging origin and isolated provider variables before building. Apply the database migrations from a trusted checkout connected to the staging database before sending traffic to the application. See [Hostinger's Node.js deployment guide](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/).
 
+An archive deployment also works when GitHub is awaiting connection. Build from a committed source archive without environment files, dependencies, or build output. Confirm the archive is inaccessible over public HTTP before starting the build. The initial Hostinger preview uses `PORTFOLIO_DEMO=true` with enquiries disabled until the staging PostgreSQL database is connected. Hostinger can serve its own `robots.txt` on the temporary domain. Verify the actual page response headers and empty sitemap on that hostname.
+
 ## Portfolio deployment
 
 Set `PORTFOLIO_DEMO=true` to display a non-commercial demo from the checked-in sample catalog without a hosted database. This mode blocks inquiry submissions and dashboard access, hides WhatsApp, and disallows search indexing. Keep this mode enabled on Hobby. The sample catalog can be refreshed from a seeded local database with `npx tsx scripts/export-demo-catalog.ts`.
